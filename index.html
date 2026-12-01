@@ -2551,7 +2551,7 @@ const svLoad = (() => {
           <th style="text-align:right;${TH}">수량</th>
           <th style="text-align:right;${TH}">전일대비</th>
           <th style="text-align:right;${TH}">재고변동금액</th>
-          <th style="text-align:right;${TH}" title="${window._svSalesRange || ''} · 실개통(이관출고 제외, 재고 복귀 차감)">${sLbl} 개통</th>
+          <th style="text-align:right;${TH}" title="${window._svSalesRange || ''} · 실개통(이관출고 제외)">${sLbl} 개통</th>
           <th style="text-align:right;${TH}">재고금액</th>
           <th style="padding:9px 14px;border-bottom:1px solid var(--border)"></th>
         </tr></thead>
@@ -2608,8 +2608,23 @@ const svLoad = (() => {
       a2.rows.filter(r => r.old_status === '개통' && INC.includes(r.new_status) && inWin(r)).forEach(r => {
         const x = S[r.model] || (S[r.model] = { n: 0, open: 0, move: 0, back: 0 }); x.n--; x.back++;
       });
-      if (!a1.error && !a2.error) {
-        window._svSales = S; window._svSalesLbl = '최근 30일'; window._svSalesRange = `${sFrom} ~ ${sTo}`;
+      // 정산표(판매) 기준이 있으면 그걸로 대체 — stock_trend_sales 뷰(모델·개통일만, 2026-12-01). 뷰 없으면 위 재고 개통 기록 유지
+      let src = '재고 개통 처리일 기준', ok = !a1.error && !a2.error;
+      try {
+        let ss = [], sf = 0, se = null;
+        while (true) {
+          const { data, error } = await sbv.from('stock_trend_sales').select('act_date,model').gte('act_date', sFrom).lte('act_date', sTo).range(sf, sf + 999);
+          if (error) { se = error; break; }
+          ss = ss.concat(data || []); if (!data || data.length < 1000) break; sf += 1000;
+        }
+        if (!se) {
+          Object.keys(S).forEach(k => delete S[k]);
+          ss.forEach(r => { const x = S[r.model] || (S[r.model] = { n: 0, open: 0, move: 0, back: 0 }); x.n++; x.open++; });
+          src = '정산표 개통일 기준'; ok = true;
+        }
+      } catch (e) {}
+      if (ok) {
+        window._svSales = S; window._svSalesLbl = '최근 30일'; window._svSalesRange = `${sFrom} ~ ${sTo} · ${src}`;
         if (window._svTblRerender) window._svTblRerender();
       }
     } catch (e) {}
