@@ -2494,7 +2494,7 @@ const svLoad = (() => {
                  : baseRows;
       const rows = sorted.concat(soldOut);   // 재고 0이지만 최근 판매된 모델은 맨 아래
       const sN = m => S30 ? ((S30[m] || {}).n || 0) : null;
-      const sTip = m => { const x = (S30 || {})[m]; return x ? `개통 ${x.open} · 이관출고 ${x.move}` + (x.back ? ` · 복귀 −${x.back}` : '') : ''; };
+      const sTip = m => { const x = (S30 || {})[m]; return x ? `개통 ${x.open}` + (x.back ? ` · 재고 복귀 −${x.back}` : '') : ''; };
       const sCell = m => { const n = sN(m); return n === null ? '<span style="color:var(--text-hint)">…</span>' : n ? n.toLocaleString() + '대' : '<span style="color:var(--text-hint)">-</span>'; };
       const totS = S30 ? Object.values(S30).reduce((a, x) => a + x.n, 0) : null;
       const sLbl = window._svSalesLbl || '최근 30일';
@@ -2521,7 +2521,7 @@ const svLoad = (() => {
             </tr>
             ${rows.map(r => `<tr>
             <td style="${TDm};font-weight:700;font-size:12.5px;line-height:1.3">${r.kor ? `${escM(r.kor)}<div style="font-size:11px;font-weight:500;color:var(--text-hint)">${escM(r.name)}</div>` : escM(r.name)}</td>
-            <td style="${TDm};text-align:right;font-variant-numeric:tabular-nums;font-weight:600;line-height:1.3">${dmode ? svDq(r.dq) : r.q.toLocaleString() + '대'}${sN(r.m) ? `<div style="font-size:11px;font-weight:500;color:var(--text-hint)">판매 ${sN(r.m)}</div>` : ''}</td>
+            <td style="${TDm};text-align:right;font-variant-numeric:tabular-nums;font-weight:600;line-height:1.3">${dmode ? svDq(r.dq) : r.q.toLocaleString() + '대'}${sN(r.m) ? `<div style="font-size:11px;font-weight:500;color:var(--text-hint)">개통 ${sN(r.m)}</div>` : ''}</td>
             <td style="${TDm};text-align:right;font-variant-numeric:tabular-nums;font-weight:700;${dmode ? '' : 'color:var(--primary)'}">${dmode ? svDa(r.damt) : (r.amt ? fmtN(r.amt) + '원' : '-')}</td>
           </tr>`).join('')}</tbody>`;
         return;
@@ -2538,7 +2538,7 @@ const svLoad = (() => {
       const wDq = Math.max(twf('전일대비', '600'), twf(dqTxt(totDq), '700'), ...rows.map(r => twf(dqTxt(r.dq), '700')));
       const wAmt = Math.max(twf('재고금액', '600'), twf(fmtN(cur) + '원', '800'), ...rows.map(r => twf(r.amt ? fmtN(r.amt) + '원' : '-', '700')));
       const wDamt = Math.max(twf('재고변동금액', '600'), twf(daTxt(totDamt), '700'), ...rows.map(r => twf(daTxt(r.damt), '700')));
-      const wS = Math.max(twf(sLbl + ' 판매', '600'), twf((totS || 0).toLocaleString() + '대', '800'));
+      const wS = Math.max(twf(sLbl + ' 개통', '600'), twf((totS || 0).toLocaleString() + '대', '800'));
       const PADW = 28, GAPW = 44;
       el.style.tableLayout = 'fixed';
       const colgroup = `<colgroup><col style="width:${Math.ceil(wModel + PADW)}px"><col style="width:${Math.ceil(wPrice + PADW + GAPW)}px"><col style="width:${Math.ceil(wQty + PADW + GAPW)}px"><col style="width:${Math.ceil(wDq + PADW + GAPW)}px"><col style="width:${Math.ceil(wDamt + PADW + GAPW)}px"><col style="width:${Math.ceil(wS + PADW + GAPW)}px"><col style="width:${Math.ceil(wAmt + PADW + GAPW)}px"><col></colgroup>`;
@@ -2551,7 +2551,7 @@ const svLoad = (() => {
           <th style="text-align:right;${TH}">수량</th>
           <th style="text-align:right;${TH}">전일대비</th>
           <th style="text-align:right;${TH}">재고변동금액</th>
-          <th style="text-align:right;${TH}" title="${window._svSalesRange || ''} · 개통+이관출고(복귀 차감)">${sLbl} 판매</th>
+          <th style="text-align:right;${TH}" title="${window._svSalesRange || ''} · 실개통(이관출고 제외, 재고 복귀 차감)">${sLbl} 개통</th>
           <th style="text-align:right;${TH}">재고금액</th>
           <th style="padding:9px 14px;border-bottom:1px solid var(--border)"></th>
         </tr></thead>
@@ -2597,14 +2597,15 @@ const svLoad = (() => {
     }
     const a1 = await fetchEv('new_status'), a2 = await fetchEv('old_status');
     const kd = ts => ymdF(new Date(ts));
-    // 최근 30일 판매 = 어제(전일 마감) 포함 30일 개통·이관출고, 복귀는 차감 (2026-12-01)
+    // 최근 30일 실개통 = 어제(전일 마감) 포함 30일 개통·이관출고, 복귀는 차감 (2026-12-01)
     try {
       const sFrom = ymdF(salesStart), sTo = ymdF(yest), S = {};
       const inWin = r => { const d = kd(r.changed_at); return d >= sFrom && d <= sTo; };
-      a1.rows.filter(r => INC.includes(r.old_status) && OUT.includes(r.new_status) && inWin(r)).forEach(r => {
-        const x = S[r.model] || (S[r.model] = { n: 0, open: 0, move: 0, back: 0 }); x.n++; if (r.new_status === '개통') x.open++; else x.move++;
+      // 실개통만(이관출고 제외, 사용자 2026-12-01). 개통 → 재고 복귀는 차감
+      a1.rows.filter(r => INC.includes(r.old_status) && r.new_status === '개통' && inWin(r)).forEach(r => {
+        const x = S[r.model] || (S[r.model] = { n: 0, open: 0, move: 0, back: 0 }); x.n++; x.open++;
       });
-      a2.rows.filter(r => OUT.includes(r.old_status) && INC.includes(r.new_status) && inWin(r)).forEach(r => {
+      a2.rows.filter(r => r.old_status === '개통' && INC.includes(r.new_status) && inWin(r)).forEach(r => {
         const x = S[r.model] || (S[r.model] = { n: 0, open: 0, move: 0, back: 0 }); x.n--; x.back++;
       });
       if (!a1.error && !a2.error) {
