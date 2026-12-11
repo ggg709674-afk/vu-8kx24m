@@ -648,7 +648,7 @@ html.boot body>#vuLock{visibility:visible}
 /* ── 재고현황 화면 (2026-12-11) ── */
 #vK{display:none}html.mode-g.v-stk #vD,html.mode-g.v-stk #vU,html.mode-g.v-stk #vS{display:none!important}html.mode-g.v-stk #vK{display:block}
 .stk.on{background:#191F28;border-color:#191F28;color:#fff}
-.kti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .kt{background:#fff;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .kt .k{font-size:13.5px;font-weight:700;color:#4E5968}
 .kt .v{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#191F28;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -673,7 +673,7 @@ html.boot body>#vuLock{visibility:visible}
 .ktb .up{color:#E5484D}.ktb .dn{color:#3182F6}.ktb .na{color:#C4CAD1;font-weight:500}.ktb .slow{color:#B54708}.ktb small.mo{display:none}
 .ktb td.bar{width:16%;min-width:90px}.ktb td.bar i{display:block;height:8px;border-radius:4px;background:#3182F6;opacity:.85}
 .kemp{padding:30px 0;text-align:center;color:#8B95A1;font-size:13px}
-@media (max-width:980px){.kti{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.kti{grid-template-columns:repeat(2,minmax(0,1fr))}.kt:last-child{grid-column:1/-1}}
 @media (max-width:640px){.kti{gap:10px}.kt{padding:14px}.kt .v{font-size:21px}.kt .f{font-size:12px}
   .ktb .hm{display:none}.ktb td,.ktb th{padding-left:6px;padding-right:6px}.ktb td{font-size:13px}.ktb td.m small{display:block;margin:2px 0 0}.ktb td.m{white-space:normal}.ktb small.mo{display:block;font-size:11px;font-weight:500;color:#8B95A1;margin-top:2px;white-space:nowrap}.kseg{margin-left:0}}
 /* 배포: 기존 화면 버튼 */
@@ -708,8 +708,7 @@ html.boot body>#vuLock{visibility:visible}
   <div class="tr">
     <div class="hseg a3only" id="bsSw"><button data-b="open" class="on">개통 기준</button><button data-b="rc">접수 기준</button></div>
     <div class="hseg" id="moSw"><button class="on">12월</button><button>11월</button><button>10월</button></div>
-    <span class="tsep"></span>
-    <button class="stk old" title="예전 벨류업 화면" onclick="location.href='./old.html'">기존 화면</button><button class="stk" id="stkBtn" title="재고현황" onclick="setView('stk')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>재고현황</button>
+        <button class="stk" id="stkBtn" title="재고현황" onclick="setView('stk')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>재고현황</button>
   </div>
 </div></header>
 <script>/* 상단 메뉴 강조를 첫 화면 전에 맞춤(메뉴는 숨기지 않으므로 바뀌는 게 보이면 안 됨) */
@@ -815,9 +814,9 @@ html.boot body>#vuLock{visibility:visible}
   </section>
   <section class="dcard stb">
     <div class="s-h"><h2>모델별 재고</h2><span class="m" id="kMdM"></span>
-      <div class="kseg" id="kSort"><button data-k="base" class="on">기본</button><button data-k="qty">수량</button><button data-k="amt">재고금액</button><button data-k="days">소진 빠른 순</button></div></div>
+      <div class="kseg" id="kSort"><button data-k="base" class="on">기본</button><button data-k="qty">수량</button><button data-k="amt">재고금액</button></div></div>
     <div class="kwrap"><table class="ktb" id="kTbl"></table></div>
-    <div class="s-nt">재고금액 = 재고·택배가능·출고중·숨김·예약·훼손 수량 × 모델 출고가(우주커넥트 재고 현황표와 같은 기준). 전일 = 어제 하루 입고·복귀(+)와 개통·이관출고(−). 소진 예상 = 지금 수량 ÷ 최근 30일 하루 평균 개통.</div>
+    <div class="s-nt">재고금액 = 재고·택배가능·출고중·숨김·예약·훼손 수량 × 모델 출고가(우주커넥트 재고 현황표와 같은 기준). 전일 = 어제 하루 입고·복귀(+)와 개통·이관출고(−).</div>
   </section>
 </div></div>
 
@@ -2042,6 +2041,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   }
   const K = { at: 0, busy: false, sort: 'base', rows: null, pts: [] };
   try { K.sort = localStorage.getItem('k_sort') || 'base'; } catch (e) {}
+  if (!['base', 'qty', 'amt'].includes(K.sort)) K.sort = 'base';
 
   async function load() {
     if (K.busy) return; K.busy = true;
@@ -2090,7 +2090,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       }
       // 모델별
       const by = {}; inc.forEach(r => { const k = r.model || '(미지정)'; by[k] = (by[k] || 0) + 1; });
-      const mk = (m, q) => { const p = price[m] || 0, s = Math.max(0, S[m] || 0); return { m, kor: kor(m), q, p, amt: q * p, dq: dq[m] || 0, s, days: s ? q / (s / 30) : null }; };
+      const mk = (m, q) => { const p = price[m] || 0, s = Math.max(0, S[m] || 0); return { m, kor: kor(m), q, p, amt: q * p, dq: dq[m] || 0, s }; };
       const rows = Object.entries(by).map(([m, q]) => mk(m, q));
       const zero = Object.keys(S).filter(m => !by[m] && S[m] > 0).map(m => mk(m, 0));
       // 추이: 마감 기록값 우선, 없는 날은 지금 재고에서 거꾸로 계산
@@ -2121,14 +2121,13 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const t = new Date(K.at);
     $('kLv').textContent = `${t.getMonth() + 1}월 ${t.getDate()}일 ${dn}요일 · ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} 기준`;
     $('kH1').innerHTML = `재고현황<span class="hd"></span><span class="hb">${won(K.cur)}원</span><span class="hc n">${eok(K.cur)}원 · ${won(K.qty)}대</span>`;
-    $('kSb').textContent = K.dOk ? `어제 마감 기준 재고금액 ${sg(K.dqAmt)}${won(Math.abs(K.dqAmt))}원 · 수량 ${sg(K.dqN)}${Math.abs(K.dqN)}대` : '어제 변동을 불러오지 못했어요';
-    const avg = K.s30 / 30, dos = avg ? K.qty / avg : null;
+    $('kSb').innerHTML = K.dOk ? `어제 마감 대비 ${sg(K.dqAmt)}${won(Math.abs(K.dqAmt))}원 · <span style="white-space:nowrap">${sg(K.dqN)}${Math.abs(K.dqN)}대</span>` : '어제 변동을 불러오지 못했어요';
+    const avg = K.s30 / 30;
     const tl = (k, v, f, c) => `<div class="kt"><div class="k">${k}</div><div class="v${c ? ' ' + c : ''}">${v}</div><div class="f">${f}</div></div>`;
     $('kTiles').innerHTML =
       tl('재고 수량', `${won(K.qty)}<small>대</small>`, `${K.rows.length}개 모델 · 평균 단가 ${K.qty ? eok(K.cur / K.qty) : 0}원`) +
       tl('어제 재고 변동', K.dOk ? `${sg(K.dqAmt)}${eok(Math.abs(K.dqAmt))}<small>원</small>` : '-', K.dOk ? `입고 ${K.dc.in} · 복귀 ${K.dc.back} · 개통 ${K.dc.open} · 이관 ${K.dc.move}` : '불러오기 실패', K.dqAmt > 0 ? 'up' : K.dqAmt < 0 ? 'dn' : '') +
-      tl('최근 30일 개통', `${won(K.s30)}<small>대</small>`, `하루 평균 ${avg.toFixed(1)}대 · ${K.sSrc.replace(' 기준', '')}`) +
-      tl('재고 소진 예상', dos ? `${Math.round(dos)}<small>일</small>` : '-', '지금 수량 ÷ 최근 30일 하루 평균 개통');
+      tl('최근 30일 개통', `${won(K.s30)}<small>대</small>`, `하루 평균 ${avg.toFixed(1)}대 · ${K.sSrc.replace(' 기준', '')}`);
     const r0 = K.rollStart, r1 = K.yest;
     $('kCap').textContent = K.pts.length ? `${r0.getMonth() + 1}/${r0.getDate()} ~ ${r1.getMonth() + 1}/${r1.getDate()} · 매일 마감 기준` : '';
     const sn = K.pts.filter(p => p.snap).length;
@@ -2141,21 +2140,19 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     document.querySelectorAll('#kSort button').forEach(b => b.classList.toggle('on', b.dataset.k === st));
     const base = [...K.rows].sort((a, b) => (ord[a.m] ?? 999) - (ord[b.m] ?? 999) || b.amt - a.amt);
     const rows = st === 'qty' ? [...K.rows].sort((a, b) => b.q - a.q || b.amt - a.amt)
-      : st === 'amt' ? [...K.rows].sort((a, b) => b.amt - a.amt || b.q - a.q)
-      : st === 'days' ? [...K.rows].sort((a, b) => (a.days ?? 1e9) - (b.days ?? 1e9) || b.s - a.s) : base;
+      : st === 'amt' ? [...K.rows].sort((a, b) => b.amt - a.amt || b.q - a.q) : base;
     const zero = [...K.zero].sort((a, b) => b.s - a.s);
     const mx = Math.max(1, ...K.rows.map(r => r.amt));
     const dqc = n => n ? `<span class="${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</span>` : '<span class="na">0</span>';
-    const dd = r => r.days === null ? '<span class="na">-</span>' : r.days >= 60 ? `<span class="slow">${r.days >= 90 ? '90일+' : Math.round(r.days) + '일'}</span>` : Math.max(1, Math.round(r.days)) + '일';
     const tr = (r, z) => `<tr${z ? ' class="z"' : ''}><td class="m">${r.kor ? `${E(r.kor)}<small>${E(r.m)}</small>` : E(r.m)}</td>
       <td class="p hm">${r.p ? won(r.p) + '원' : '단가 없음'}</td><td>${z ? '<span class="na">없음</span>' : won(r.q) + '대'}${r.s ? `<small class="mo">30일 ${r.s}</small>` : ''}</td>
       <td title="${r.p ? `변동 금액 ${sg(r.dq * r.p)}${won(Math.abs(r.dq * r.p))}원` : ''}">${dqc(r.dq)}</td>
-      <td class="hm">${r.s ? won(r.s) + '대' : '<span class="na">-</span>'}</td><td class="hm">${z ? '<span class="up">재고 없음</span>' : dd(r)}</td>
+      <td class="hm">${r.s ? won(r.s) + '대' : '<span class="na">-</span>'}</td>
       <td class="a">${r.amt ? won(r.amt) + '원' : '<span class="na">-</span>'}</td>
       <td class="bar hm">${r.amt ? `<i style="width:${Math.max(1.5, r.amt / mx * 100).toFixed(1)}%"></i>` : ''}</td></tr>`;
     $('kMdM').textContent = `${K.rows.length}개 모델` + (zero.length ? ` · 재고 없는데 최근 팔린 모델 ${zero.length}개는 맨 아래` : '');
-    $('kTbl').innerHTML = `<thead><tr><th>모델</th><th class="hm">단가</th><th>수량</th><th title="어제 하루 입고·복귀(+) / 개통·이관출고(−)">전일</th><th class="hm" title="${K.sRange} · ${K.sSrc}">30일 개통</th><th class="hm">소진 예상</th><th>재고금액</th><th class="hm"></th></tr></thead>
-      <tbody><tr class="tot"><td>합계</td><td class="hm"></td><td>${won(K.qty)}대</td><td>${dqc(K.dqN)}</td><td class="hm">${won(K.s30)}대</td><td class="hm"></td><td>${won(K.cur)}원</td><td class="hm"></td></tr>
+    $('kTbl').innerHTML = `<thead><tr><th>모델</th><th class="hm">단가</th><th>수량</th><th title="어제 하루 입고·복귀(+) / 개통·이관출고(−)">전일</th><th class="hm" title="${K.sRange} · ${K.sSrc}">30일 개통</th><th>재고금액</th><th class="hm"></th></tr></thead>
+      <tbody><tr class="tot"><td>합계</td><td class="hm"></td><td>${won(K.qty)}대</td><td>${dqc(K.dqN)}</td><td class="hm">${won(K.s30)}대</td><td>${won(K.cur)}원</td><td class="hm"></td></tr>
       ${rows.map(r => tr(r)).join('')}${zero.map(r => tr(r, 1)).join('')}</tbody>`;
   }
 
