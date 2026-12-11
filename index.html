@@ -608,7 +608,7 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 #vuLock{position:fixed;inset:0;z-index:9999;background:#F2F4F6;display:flex;align-items:center;justify-content:center;padding:20px}
 #vS{display:none}html.mode-g.v-sum #vD,html.mode-g.v-sum #vU{display:none!important}html.mode-g.v-sum #vS{display:block}
 #vS .dhl{padding:20px 28px}
-.sgo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.sgo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px 22px}.sgg{display:flex;flex-direction:column;gap:8px;min-width:0}.sgl{font-size:13px;font-weight:800;color:#191F28;padding-left:4px;display:flex;align-items:baseline;gap:6px}.sgl span{font-size:12px;font-weight:600;color:#8B95A1}.sgi{display:grid;gap:14px}.sgg.w .sgi{grid-template-columns:repeat(3,minmax(0,1fr))}.sgg.u .sgi{grid-template-columns:repeat(2,minmax(0,1fr))}.sg-f2{font-size:12.5px;color:#3182F6;font-weight:600;margin-top:-4px}
 .sg{appearance:none;border:0;font:inherit;text-align:left;cursor:pointer;background:#fff;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:9px;min-width:0}
 .sg:hover{box-shadow:0 2px 12px rgba(0,0,0,.06)}
 .sg-n{font-size:13.5px;font-weight:700;color:#4E5968;display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -637,8 +637,8 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 .sv0{padding:14px 0;font-size:13px;color:#B0B8C1}
 .s-more{appearance:none;border:0;background:#F2F4F6;color:#4E5968;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:9px 14px;margin-top:14px;cursor:pointer;width:100%}
 .s-more:hover{background:#E5E8EB}
-@media (max-width:980px){.sgo{grid-template-columns:repeat(2,minmax(0,1fr))}.sgo>.sg:last-child{grid-column:1/-1}.srow{grid-template-columns:1fr}}
-@media (max-width:640px){#vS .dhl{padding:16px 18px}.sgo{gap:10px}.sg{padding:14px 14px;gap:7px}.sg-v b{font-size:21px}.sg-f{font-size:12px}.stb{padding:16px 14px}.stt>span{font-size:14px;padding:11px 4px}.smv{grid-template-columns:1fr;gap:12px}}
+@media (max-width:980px){.sgo{grid-template-columns:1fr}.srow{grid-template-columns:1fr}}
+@media (max-width:640px){#vS .dhl{padding:16px 18px}.sgo{gap:14px}.sgi{gap:10px!important}.sgg.w .sgi{grid-template-columns:repeat(2,minmax(0,1fr))}.sgg.w .sg:last-child{grid-column:1/-1}.sg{padding:14px 14px;gap:7px}.sg-v b{font-size:21px}.sg-f{font-size:12px}.stb{padding:16px 14px}.stt>span{font-size:14px;padding:11px 4px}.smv{grid-template-columns:1fr;gap:12px}}
 html.boot body>#vuLock{visibility:visible}
 #vuLock .lk{width:min(320px,100%);background:#fff;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08)}
 #vuLock .lt{font-size:17px;font-weight:800;color:#191F28}#vuLock .ls{font-size:13px;color:#8B95A1;margin:4px 0 16px}
@@ -1559,19 +1559,20 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
     { n: '초고속 500M 이상', go: 'vu', cur: R.w, goal: L.G.유선, pct: 1, foot: L.foot(src.i[1] + src.i[2], S(src.i), L.G.유선), fc: rc ? null : L.fc.w },
     { n: 'TV 스탠다드 이상', go: 'vu', cur: R.t1, goal: L.G.tv1, pct: 1, foot: L.foot(src.t[1] + src.t[2], S(src.t), L.G.tv1), fc: rc ? null : L.fc.t1 },
     { n: 'TV ALL 이상', go: 'vu', cur: R.t2, goal: L.G.tv2, pct: 1, foot: L.foot(src.t[2], S(src.t), L.G.tv2), fc: rc ? null : L.fc.t2 },
-    { n: rc ? 'UIT 유심 접수' : 'UIT 유심 개통', go: 'uit', cur: un, goal: UIT_GOAL_N, pct: 0, foot: (nx && nx < UIT_GOAL_N ? `다음 구간 100건까지 ${nx - un}건 · ` : '') + `월말 예상 ${fmt(ufc)}건` },
+    { n: rc ? 'UIT 유심 접수' : 'UIT 유심 개통', go: 'uit', cur: un, goal: UIT_GOAL_N, pct: 0, foot: rc ? '워크라인 유효접수' : `취소·해지 ${U.cancel}건 제외`, fc: null, fcT: (nx && nx < UIT_GOAL_N ? `100건까지 ${nx - un}건 · ` : '') + `월말 예상 ${fmt(ufc)}건` },
     { n: 'UIT 비중', go: 'uit', cur: ur, goal: UIT_GOAL_R, pct: 1, foot: `유심 ${fmt(un)} / 인터넷 ${fmt(net)}건` + (ur < UIT_GOAL_R ? ` · ${Math.ceil(net * UIT_GOAL_R / 100 - un)}건 더 필요` : '') },
   ];
   const done = G.filter(g => g.cur >= g.goal).length;
   document.getElementById('sH1').innerHTML = `요약<span class="hd"></span><span class="hbs"><button data-b="open" class="${rc ? '' : 'on'}">개통</button><button data-b="rc" class="${rc ? 'on' : ''}">접수</button></span><span class="hc ${done ? '' : 'n'}">목표 5개 중 ${done}개 달성</span>`;
   const near = G.filter(g => g.cur < g.goal).sort((a, c) => (a.goal - a.cur) / a.goal - (c.goal - c.cur) / c.goal)[0];
   document.getElementById('sSb').innerHTML = near ? `가장 가까운 목표는 <b style="color:#191F28">${near.n}</b> · ${near.foot}` : '이번 달 목표를 모두 채우고 있어요';
-  document.getElementById('sGoals').innerHTML = G.map(g => { const y = g.cur >= g.goal, gp = Math.min(g.cur / g.goal * 100, 100);
+  const tile = g => { const y = g.cur >= g.goal, gp = Math.min(g.cur / g.goal * 100, 100);
     const val = g.pct ? g.cur.toFixed(1) + '%' : fmt(g.cur) + '건', gl = g.pct ? g.goal + '%' : g.goal + '건';
     const st = y ? '달성' : (g.pct ? '-' + (g.goal - g.cur).toFixed(1) + '%p' : '-' + (g.goal - g.cur) + '건');
     return `<button class="sg" data-go="${g.go}" type="button"><div class="sg-n"><span>${g.n}</span><span class="st ${y ? 'y' : ''}">${st}</span></div>
       <div class="sg-v"><b class="${y ? 'y' : ''}">${val}</b><span>목표 ${gl}</span></div><div class="sg-tr"><i class="${y ? 'y' : ''}" style="width:${gp.toFixed(1)}%"></i></div>
-      <div class="sg-f">${g.foot}${g.fc != null ? ` · 월말 예상 ${g.fc.toFixed(1)}%` : ''}</div></button>`; }).join('');
+      <div class="sg-f">${g.foot}</div>${g.fc != null ? `<div class="sg-f2">월말 예상 ${g.fc.toFixed(1)}%</div>` : g.fcT ? `<div class="sg-f2">${g.fcT}</div>` : ''}</button>`; };
+  document.getElementById('sGoals').innerHTML = `<div class="sgg w"><div class="sgl">유선<span>인터넷 · TV</span></div><div class="sgi">${G.filter(g => g.go === 'vu').map(tile).join('')}</div></div><div class="sgg u"><div class="sgl">UIT<span>유심</span></div><div class="sgi">${G.filter(g => g.go === 'uit').map(tile).join('')}</div></div>`;
   // 숫자 한눈에
   const sI = slStat('*', 'i', b), sU = slStat('*', 'u', b);
   const pc = v => v == null ? '<span class="na">-</span>' : `<span class="${v >= 0.5 ? 'up' : v <= -0.5 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
