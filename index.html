@@ -645,6 +645,37 @@ html.boot body>#vuLock{visibility:visible}
 #vuLock input{width:100%;height:42px;border:1px solid #E5E8EB;border-radius:10px;font:inherit;font-size:15px;text-align:center;letter-spacing:.2em;outline:none;box-sizing:border-box}
 #vuLock input:focus{border-color:#3182F6}#vuErr{font-size:12px;color:#E5484D;min-height:16px;margin-top:6px}
 #vuLock button{width:100%;height:40px;border:0;border-radius:10px;background:#3182F6;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+/* ── 재고현황 화면 (2026-12-11) ── */
+#vK{display:none}html.mode-g.v-stk #vD,html.mode-g.v-stk #vU,html.mode-g.v-stk #vS{display:none!important}html.mode-g.v-stk #vK{display:block}
+.stk.on{background:#191F28;border-color:#191F28;color:#fff}
+.kti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kt{background:#fff;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kt .k{font-size:13.5px;font-weight:700;color:#4E5968}
+.kt .v{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#191F28;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kt .v small{font-size:14px;font-weight:700;color:#8B95A1;margin-left:3px}
+.kt .v.up{color:#E5484D}.kt .v.dn{color:#3182F6}
+.kt .f{font-size:12.5px;color:#6B7684;line-height:1.45}
+.kch{position:relative;margin-top:4px}.kch svg{display:block;width:100%}
+.ktip{position:absolute;display:none;pointer-events:none;background:#191F28;color:#E5E8EB;font-size:12px;line-height:1.55;padding:8px 11px;border-radius:8px;white-space:nowrap;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.ktip b{color:#fff}.ktip .e{color:#B0B8C1}
+.kseg{display:inline-flex;gap:2px;background:#F2F4F6;border-radius:9px;padding:3px;margin-left:auto}
+.kseg button{border:0;background:none;height:28px;padding:0 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:650;color:#8B95A1;cursor:pointer}
+.kseg button.on{background:#fff;color:#191F28;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.kwrap{overflow-x:auto;margin:0 -4px}
+.ktb{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ktb th{font-size:12px;font-weight:600;color:#8B95A1;text-align:right;padding:6px 10px 9px;white-space:nowrap;border-bottom:1px solid #E5E8EB}
+.ktb td{font-size:14px;font-weight:600;color:#333D4B;text-align:right;padding:11px 10px;border-bottom:1px solid #F2F4F6;white-space:nowrap}
+.ktb th:first-child,.ktb td:first-child{text-align:left}
+.ktb td.m{font-weight:700;color:#191F28}.ktb td.m small{font-size:12px;font-weight:500;color:#8B95A1;margin-left:6px}
+.ktb td.p{color:#8B95A1;font-weight:500}.ktb td.a{font-weight:750;color:#191F28}
+.ktb tr.tot td{font-weight:800;color:#191F28;border-bottom:1.5px solid #D1D6DB;background:#F9FAFB}
+.ktb tr.z td{color:#B0B8C1}.ktb tr.z td.m{color:#8B95A1}
+.ktb .up{color:#E5484D}.ktb .dn{color:#3182F6}.ktb .na{color:#C4CAD1;font-weight:500}.ktb .slow{color:#B54708}.ktb small.mo{display:none}
+.ktb td.bar{width:16%;min-width:90px}.ktb td.bar i{display:block;height:8px;border-radius:4px;background:#3182F6;opacity:.85}
+.kemp{padding:30px 0;text-align:center;color:#8B95A1;font-size:13px}
+@media (max-width:980px){.kti{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.kti{gap:10px}.kt{padding:14px}.kt .v{font-size:21px}.kt .f{font-size:12px}
+  .ktb .hm{display:none}.ktb td,.ktb th{padding-left:6px;padding-right:6px}.ktb td{font-size:13px}.ktb td.m small{display:block;margin:2px 0 0}.ktb td.m{white-space:normal}.ktb small.mo{display:block;font-size:11px;font-weight:500;color:#8B95A1;margin-top:2px;white-space:nowrap}.kseg{margin-left:0}}
 /* 배포: 기존 화면 버튼 */
 .stk.old{color:#6B7684}
 #moSw{display:none!important}   /* 월 선택은 아직 시안(표시만) — 배포본에서 숨김 */
@@ -656,7 +687,7 @@ html.boot body>#vuLock{visibility:visible}
   window.__bootDone=function(){ h.classList.remove('boot'); }; setTimeout(window.__bootDone,2500);
   try{ var q=location.hash.slice(1);
     if(!q||q==='a3'||q==='uit'){ h.classList.add('mode-a3','mode-g'); h.dataset.fv='3'; }
-    var v=q==='uit'?'uit':(localStorage.getItem('td_view')||'vu'); if(v==='uit') h.classList.add('v-uit'); if(v==='sum') h.classList.add('v-sum');
+    var v=q==='uit'?'uit':(localStorage.getItem('td_view')||'vu'); if(v==='uit') h.classList.add('v-uit'); if(v==='sum') h.classList.add('v-sum'); if(v==='stk') h.classList.add('v-stk');
     if(localStorage.getItem('td_basis')==='rc') h.classList.add('bs-rc');
   }catch(e){} })();
 </script>
@@ -678,12 +709,14 @@ html.boot body>#vuLock{visibility:visible}
     <div class="hseg a3only" id="bsSw"><button data-b="open" class="on">개통 기준</button><button data-b="rc">접수 기준</button></div>
     <div class="hseg" id="moSw"><button class="on">12월</button><button>11월</button><button>10월</button></div>
     <span class="tsep"></span>
-    <button class="stk old" title="예전 벨류업 화면" onclick="location.href='./old.html'">기존 화면</button><button class="stk" title="재고현황" onclick="try{localStorage.setItem('vu_tab','stock')}catch(e){};location.href='./old.html'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>재고현황</button>
+    <button class="stk old" title="예전 벨류업 화면" onclick="location.href='./old.html'">기존 화면</button><button class="stk" id="stkBtn" title="재고현황" onclick="setView('stk')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>재고현황</button>
   </div>
 </div></header>
 <script>/* 상단 메뉴 강조를 첫 화면 전에 맞춤(메뉴는 숨기지 않으므로 바뀌는 게 보이면 안 됨) */
 (function(){ try{ var h=document.documentElement, uit=h.classList.contains('v-uit'), rc=h.classList.contains('bs-rc');
-  document.querySelectorAll('header.top [data-v]').forEach(function(b){ b.classList.toggle('on', b.dataset.v===(uit?'uit':h.classList.contains('v-sum')?'sum':'vu')); });
+  var stk=h.classList.contains('v-stk');
+  document.querySelectorAll('header.top [data-v]').forEach(function(b){ b.classList.toggle('on', !stk && b.dataset.v===(uit?'uit':h.classList.contains('v-sum')?'sum':'vu')); });
+  var kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on', stk);
   document.querySelectorAll('#bsSw button').forEach(function(b){ b.classList.toggle('on', b.dataset.b===(rc?'rc':'open')); });
 }catch(e){} })();
 </script>
@@ -770,6 +803,22 @@ html.boot body>#vuLock{visibility:visible}
     <section class="dcard stb" id="sNum"></section>
     <section class="dcard stb" id="sMov"></section>
   </div>
+</div></div>
+
+<div id="vK"><div class="dw">
+  <div class="dcard dhl"><div class="lv"><i></i><span class="lvT" id="kLv">재고 불러오는 중</span></div><h1 id="kH1">재고현황</h1><div class="sb" id="kSb"></div></div>
+  <div class="kti" id="kTiles"></div>
+  <section class="dcard stb">
+    <div class="s-h"><h2>재고금액 추이</h2><span class="m" id="kCap"></span></div>
+    <div class="kch" id="kWrap"><svg id="kSvg"></svg><div class="ktip" id="kTip"></div></div>
+    <div class="s-nt" id="kNote"></div>
+  </section>
+  <section class="dcard stb">
+    <div class="s-h"><h2>모델별 재고</h2><span class="m" id="kMdM"></span>
+      <div class="kseg" id="kSort"><button data-k="base" class="on">기본</button><button data-k="qty">수량</button><button data-k="amt">재고금액</button><button data-k="days">소진 빠른 순</button></div></div>
+    <div class="kwrap"><table class="ktb" id="kTbl"></table></div>
+    <div class="s-nt">재고금액 = 재고·택배가능·출고중·숨김·예약·훼손 수량 × 모델 출고가(우주커넥트 재고 현황표와 같은 기준). 전일 = 어제 하루 입고·복귀(+)와 개통·이관출고(−). 소진 예상 = 지금 수량 ÷ 최근 30일 하루 평균 개통.</div>
+  </section>
 </div></div>
 
 <div id="vE"><div class="bg">
@@ -1535,8 +1584,9 @@ function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(
 document.querySelectorAll('.bsSw button,#bsSw button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
 document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });   // 제목 자리 개통/접수 탭 (2026-12-11)
 document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.querySelectorAll('#moSw button').forEach(y=>y.classList.toggle('on',y===x)));   // 시안: 월 선택은 표시만
-function setView(v){ VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); if(v==='sum') renderSum();
-  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); drawDaily(dUpto); scrollTo(0,0); }
+function setView(v){ VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
+  if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); }
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>setView(x.dataset.v));
 
 // ── 월말 예상(유선·UIT 공통) — 요약 화면과 각 화면이 같은 숫자를 쓰도록 하나로 (2026-12-11) ──
@@ -1647,7 +1697,7 @@ function setTheme(t) {
   scrollTo(0, 0);
 }
 document.querySelectorAll('.sw button').forEach(b => b.onclick = () => setTheme(b.dataset.t));
-const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','a3'].includes(q) ? q : 'a3'); if(q==='uit'){ setTheme('a3'); setView('uit'); } else { let sv=null; try{ sv=localStorage.getItem('td_view'); }catch(e){} if(sv==='uit'||sv==='sum') setView(sv); }   // 새로고침해도 보던 메뉴 유지
+const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','a3'].includes(q) ? q : 'a3'); if(q==='uit'){ setTheme('a3'); setView('uit'); } else { let sv=null; try{ sv=localStorage.getItem('td_view'); }catch(e){} if(sv==='uit'||sv==='sum'||sv==='stk') setView(sv); }   // 새로고침해도 보던 메뉴 유지
 </script>
 <script>
 // ───────── 실데이터 연결 (실제 벨류업 페이지와 같은 공유 저장소 vu_shared 를 읽기만 함) ─────────
@@ -1938,5 +1988,227 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
 })();
 </script>
 
+<script>
+// ───────── 재고현황 (2026-12-11, 기존 화면 재고현황과 같은 데이터·계산을 새 디자인으로) ─────────
+// 본체 Supabase 공개 뷰만 읽음: stock_trend_models·stock_trend_inventory·stock_trend_events·stock_trend_sales·inventory_value_daily
+(() => {
+  const SB = 'https://duclnvlwvzhwhhglaxwr.supabase.co', KEY = 'sb_publishable_wLKHYM62ImdgoT4EvasMag_ikSGtKTO';
+  const H = { apikey: KEY };
+  const INC = ['재고', '택배가능', '출고중', '숨김', '예약', '훼손'], OUT = ['개통', '이관출고'], INCs = new Set(INC);
+  const NAMES = {
+    A165:'갤럭시 A16 128G', A175:'갤럭시 A17 128G', A175_ZEM:'갤럭시 A17 ZEM', A566:'갤럭시 퀀텀6 128G',
+    F761_256:'갤럭시 Z 플립7 FE 256G', F766_256:'갤럭시 Z 플립7 256G', F766_512:'갤럭시 Z 플립7 512G',
+    F776_256:'갤럭시 Z 플립8 256G', F776_512:'갤럭시 Z 플립8 512G',
+    F966_256:'갤럭시 Z 폴드7 256G', F966_512:'갤럭시 Z 폴드7 512G', F966_1T:'갤럭시 Z 폴드7 1T',
+    F971_256:'갤럭시 Z 폴드8 256G', F971_512:'갤럭시 Z 폴드8 512G', F971_1T:'갤럭시 Z 폴드8 1T',
+    F976_256:'갤럭시 Z 폴드8 울트라 256G', F976_512:'갤럭시 Z 폴드8 울트라 512G', F976_1T:'갤럭시 Z 폴드8 울트라 1T',
+    IP13_128:'iPhone 13 128G', IP15_128:'iPhone 15 128G',
+    IP16_128:'iPhone 16 128G', IP16_256:'iPhone 16 256G', IP16P_128:'iPhone 16 Pro 128G', IP16P_256:'iPhone 16 Pro 256G',
+    IP16PM_256:'iPhone 16 Pro Max 256G', IP16e_128:'iPhone 16e 128G', IP16e_256:'iPhone 16e 256G', IP16e_512:'iPhone 16e 512G',
+    IP17_256:'iPhone 17 256G', IP17_512:'iPhone 17 512G', IP17P_256:'iPhone 17 Pro 256G', IP17P_512:'iPhone 17 Pro 512G',
+    IP17P_1TB:'iPhone 17 Pro 1T', IP17PM_256:'iPhone 17 Pro Max 256G', IP17PM_512:'iPhone 17 Pro Max 512G',
+    IP17PM_1T:'iPhone 17 Pro Max 1T', IP17PM_2TB:'iPhone 17 Pro Max 2T', IP17e_256:'iPhone 17e 256G', IP17e_512:'iPhone 17e 512G',
+    IPAir_256:'iPhone Air 256G', IPAir_512:'iPhone Air 512G',
+    M166:'갤럭시 와이드8 128G', M176:'갤럭시 와이드9 128G',
+    S731_256:'갤럭시 S25 FE 256G', S921_256:'갤럭시 S24 256G', S926_256:'갤럭시 S24+ 256G', S928_256:'갤럭시 S24 울트라 256G',
+    S931_256:'갤럭시 S25 256G', S931_512:'갤럭시 S25 512G', S936_256:'갤럭시 S25+ 256G', S936_512:'갤럭시 S25+ 512G',
+    S937_256:'갤럭시 S25 엣지 256G', S937_512:'갤럭시 S25 엣지 512G',
+    S938_256:'갤럭시 S25 울트라 256G', S938_512:'갤럭시 S25 울트라 512G', S938_1T:'갤럭시 S25 울트라 1T',
+    S942_256:'갤럭시 S26 256G', S942_512:'갤럭시 S26 512G', S947_256:'갤럭시 S26+ 256G', S947_512:'갤럭시 S26+ 512G',
+    S948_256:'갤럭시 S26 울트라 256G', S948_512:'갤럭시 S26 울트라 512G', S948_1T:'갤럭시 S26 울트라 1T',
+    USIM:'유심', '갤럭시_퀀텀7_128G':'갤럭시 퀀텀7 128G',
+    A576:'갤럭시 퀀텀7 128G', S942_256G_NEW:'갤럭시 S26 256G NEW', S942_512G_NEW:'갤럭시 S26 512G NEW',
+    IP17_256G_NEW:'iPhone 17 256G NEW', IP17_512G_NEW:'iPhone 17 512G NEW',
+    IP18P_256G:'iPhone 18 Pro 256G', IP18P_512G:'iPhone 18 Pro 512G', IP18P_1T:'iPhone 18 Pro 1T', IP18P_2T:'iPhone 18 Pro 2T',
+    IP18PM_256G:'iPhone 18 Pro Max 256G', IP18PM_512G:'iPhone 18 Pro Max 512G', IP18PM_1T:'iPhone 18 Pro Max 1T', IP18PM_2T:'iPhone 18 Pro Max 2T',
+    IPDuo_256G:'iPhone Duo 256G', IPDuo_512G:'iPhone Duo 512G', IPDuo_1T:'iPhone Duo 1T', IPDuo_2T:'iPhone Duo 2T'
+  };
+  const kor = c => { c = String(c || ''); return NAMES[c] || NAMES[c.replace(/G$/i, '')] || NAMES[c.replace(/TB$/i, 'T')] || NAMES[c.replace(/T$/i, 'TB')] || ''; };
+  const $ = id => document.getElementById(id);
+  const won = n => (Number(n) || 0).toLocaleString('ko-KR');
+  const E = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const eok = v => { const a = Math.abs(v); if (a >= 1e8) return (v / 1e8).toFixed(a >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + '억'; if (a >= 1e4) return Math.round(v / 1e4).toLocaleString() + '만'; return String(Math.round(v)); };
+  const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '');
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nice = raw => { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+  async function all(view, q) {
+    let out = [], off = 0;
+    for (;;) {
+      const r = await fetch(`${SB}/rest/v1/${view}?${q}&limit=1000&offset=${off}`, { headers: H });
+      if (!r.ok) throw new Error(view + ' ' + r.status);
+      const d = await r.json(); out = out.concat(d);
+      if (d.length < 1000) return out; off += 1000;
+    }
+  }
+  const K = { at: 0, busy: false, sort: 'base', rows: null, pts: [] };
+  try { K.sort = localStorage.getItem('k_sort') || 'base'; } catch (e) {}
+
+  async function load() {
+    if (K.busy) return; K.busy = true;
+    try {
+      const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+      const rollStart = new Date(y, mo - 1, now.getDate() + 1), yest = new Date(y, mo, now.getDate() - 1);
+      const salesStart = new Date(yest); salesStart.setDate(salesStart.getDate() - 29);
+      const kY = ymd(yest), kT = ymd(now), sFrom = ymd(salesStart);
+      let models;
+      try { models = await all('stock_trend_models', 'select=code,price,display_order'); }
+      catch (e) { models = await all('stock_trend_models', 'select=code,price'); }
+      const price = {}, ord = {};
+      models.forEach(m => { price[m.code] = m.price || 0; ord[m.code] = m.display_order ?? 999; });
+      const inv = await all('stock_trend_inventory', 'select=model,status,stock_date');
+      const inc = inv.filter(r => INCs.has(r.status));
+      const cur = inc.reduce((a, r) => a + (price[r.model] || 0), 0);
+      // 어제 하루 변동: 개통·이관출고 −, 복귀 +, 새 입고 +
+      const dq = {}, dc = { in: 0, open: 0, move: 0, back: 0 };
+      const hold = pr => { pr.catch(() => {}); return pr; };
+      const ev = hold(all('stock_trend_events', `select=old_status,new_status,model&changed_at=gte.${encodeURIComponent(kY + 'T00:00:00+09:00')}&changed_at=lt.${encodeURIComponent(kT + 'T00:00:00+09:00')}`));
+      const ip = hold(all('stock_trend_inventory', `select=model&stock_date=eq.${kY}`));
+      const inList = encodeURIComponent(`(${OUT.join(',')})`), since = encodeURIComponent((salesStart < rollStart ? salesStart : rollStart).toISOString());
+      const a1p = hold(all('stock_trend_events', `select=changed_at,old_status,new_status,model,stock_date&changed_at=gte.${since}&new_status=in.${inList}`));
+      const a2p = hold(all('stock_trend_events', `select=changed_at,old_status,new_status,model,stock_date&changed_at=gte.${since}&old_status=in.${inList}`));
+      const snp = hold(all('inventory_value_daily', `select=snap_date,amount&snap_date=gte.${ymd(rollStart)}`));
+      const slp = hold(all('stock_trend_sales', `select=act_date,model&act_date=gte.${sFrom}&act_date=lte.${kY}`));
+      try {
+        (await ev).forEach(e => {
+          if (INCs.has(e.old_status) && OUT.includes(e.new_status)) { dq[e.model] = (dq[e.model] || 0) - 1; e.new_status === '개통' ? dc.open++ : dc.move++; }
+          else if (OUT.includes(e.old_status) && INCs.has(e.new_status)) { dq[e.model] = (dq[e.model] || 0) + 1; dc.back++; }
+        });
+        (await ip).forEach(r => { dq[r.model] = (dq[r.model] || 0) + 1; dc.in++; });
+        K.dOk = true;
+      } catch (e) { K.dOk = false; }
+      const kd = ts => ymd(new Date(ts));
+      let a1 = [], a2 = [], evErr = false;
+      try { a1 = await a1p; a2 = await a2p; } catch (e) { evErr = true; }
+      // 최근 30일 개통 — 정산표 개통일(stock_trend_sales) 우선, 없으면 재고 개통 처리 기록(복귀 차감)
+      const S = {}; let sSrc = '정산표 개통일 기준';
+      try { (await slp).forEach(r => { S[r.model] = (S[r.model] || 0) + 1; }); }
+      catch (e) {
+        sSrc = '재고 개통 처리일 기준';
+        const inWin = r => { const d = kd(r.changed_at); return d >= sFrom && d <= kY; };
+        a1.filter(r => INCs.has(r.old_status) && r.new_status === '개통' && inWin(r)).forEach(r => { S[r.model] = (S[r.model] || 0) + 1; });
+        a2.filter(r => r.old_status === '개통' && INCs.has(r.new_status) && inWin(r)).forEach(r => { S[r.model] = (S[r.model] || 0) - 1; });
+      }
+      // 모델별
+      const by = {}; inc.forEach(r => { const k = r.model || '(미지정)'; by[k] = (by[k] || 0) + 1; });
+      const mk = (m, q) => { const p = price[m] || 0, s = Math.max(0, S[m] || 0); return { m, kor: kor(m), q, p, amt: q * p, dq: dq[m] || 0, s, days: s ? q / (s / 30) : null }; };
+      const rows = Object.entries(by).map(([m, q]) => mk(m, q));
+      const zero = Object.keys(S).filter(m => !by[m] && S[m] > 0).map(m => mk(m, 0));
+      // 추이: 마감 기록값 우선, 없는 날은 지금 재고에서 거꾸로 계산
+      let snap = {}, snapErr = false;
+      try { (await snp).forEach(s => { snap[s.snap_date] = Number(s.amount); }); } catch (e) { snapErr = true; }
+      const leaves = a1.filter(r => INCs.has(r.old_status) && OUT.includes(r.new_status)).map(r => ({ d: kd(r.changed_at), p: price[r.model] || 0, st: String(r.stock_date || '').slice(0, 10) }));
+      const rets = a2.filter(r => OUT.includes(r.old_status) && INCs.has(r.new_status)).map(r => ({ d: kd(r.changed_at), p: price[r.model] || 0 }));
+      const days = []; for (let d = new Date(rollStart); d <= yest; d.setDate(d.getDate() + 1)) days.push(ymd(d));
+      K.pts = days.map(D => {
+        const es = leaves.filter(e => e.d === D), out = { n: es.length, a: es.reduce((a, e) => a + e.p, 0) };
+        if (snap[D] !== undefined) return { d: D, v: snap[D], snap: true, out };
+        const back = leaves.filter(e => e.d > D && (!e.st || e.st <= D)).reduce((a, e) => a + e.p, 0);
+        const ret = rets.filter(e => e.d > D).reduce((a, e) => a + e.p, 0);
+        const notYet = inc.filter(r => String(r.stock_date || '').slice(0, 10) > D).reduce((a, r) => a + (price[r.model] || 0), 0);
+        return { d: D, v: cur + back - ret - notYet, snap: false, out };
+      });
+      Object.assign(K, { cur, qty: inc.length, rows, zero, ord, dc, dqAmt: Object.entries(dq).reduce((a, [m, v]) => a + v * (price[m] || 0), 0),
+        dqN: Object.values(dq).reduce((a, v) => a + v, 0), s30: Object.values(S).reduce((a, v) => a + Math.max(0, v), 0), sSrc, sRange: `${sFrom} ~ ${kY}`,
+        evErr, snapErr, rollStart, yest, at: Date.now(), err: '' });
+    } catch (e) { K.err = String(e.message || e); }
+    K.busy = false; render();
+  }
+
+  function render() {
+    const now = new Date(), dn = '일월화수목금토'[now.getDay()];
+    if (K.err && !K.rows) { $('kLv').textContent = '재고를 불러오지 못했어요'; $('kSb').textContent = K.err; return; }
+    if (!K.rows) return;
+    const t = new Date(K.at);
+    $('kLv').textContent = `${t.getMonth() + 1}월 ${t.getDate()}일 ${dn}요일 · ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} 기준`;
+    $('kH1').innerHTML = `재고현황<span class="hd"></span><span class="hb">${won(K.cur)}원</span><span class="hc n">${eok(K.cur)}원 · ${won(K.qty)}대</span>`;
+    $('kSb').textContent = K.dOk ? `어제 마감 기준 재고금액 ${sg(K.dqAmt)}${won(Math.abs(K.dqAmt))}원 · 수량 ${sg(K.dqN)}${Math.abs(K.dqN)}대` : '어제 변동을 불러오지 못했어요';
+    const avg = K.s30 / 30, dos = avg ? K.qty / avg : null;
+    const tl = (k, v, f, c) => `<div class="kt"><div class="k">${k}</div><div class="v${c ? ' ' + c : ''}">${v}</div><div class="f">${f}</div></div>`;
+    $('kTiles').innerHTML =
+      tl('재고 수량', `${won(K.qty)}<small>대</small>`, `${K.rows.length}개 모델 · 평균 단가 ${K.qty ? eok(K.cur / K.qty) : 0}원`) +
+      tl('어제 재고 변동', K.dOk ? `${sg(K.dqAmt)}${eok(Math.abs(K.dqAmt))}<small>원</small>` : '-', K.dOk ? `입고 ${K.dc.in} · 복귀 ${K.dc.back} · 개통 ${K.dc.open} · 이관 ${K.dc.move}` : '불러오기 실패', K.dqAmt > 0 ? 'up' : K.dqAmt < 0 ? 'dn' : '') +
+      tl('최근 30일 개통', `${won(K.s30)}<small>대</small>`, `하루 평균 ${avg.toFixed(1)}대 · ${K.sSrc.replace(' 기준', '')}`) +
+      tl('재고 소진 예상', dos ? `${Math.round(dos)}<small>일</small>` : '-', '지금 수량 ÷ 최근 30일 하루 평균 개통');
+    const r0 = K.rollStart, r1 = K.yest;
+    $('kCap').textContent = K.pts.length ? `${r0.getMonth() + 1}/${r0.getDate()} ~ ${r1.getMonth() + 1}/${r1.getDate()} · 매일 마감 기준` : '';
+    const sn = K.pts.filter(p => p.snap).length;
+    $('kNote').textContent = K.pts.length ? (sn === K.pts.length ? '매일 23:59 마감 기록값이에요.' : `점이 찍힌 날은 23:59 마감 기록값, 나머지 ${K.pts.length - sn}일은 지금 재고에서 입출고를 거꾸로 계산한 추정값이에요.`) + `${K.evErr ? ' (입출고 이력 조회 실패)' : ''}${K.snapErr ? ' (마감 기록 조회 실패)' : ''}` : '';
+    draw(); table();
+  }
+
+  function table() {
+    const st = K.sort, ord = K.ord;
+    document.querySelectorAll('#kSort button').forEach(b => b.classList.toggle('on', b.dataset.k === st));
+    const base = [...K.rows].sort((a, b) => (ord[a.m] ?? 999) - (ord[b.m] ?? 999) || b.amt - a.amt);
+    const rows = st === 'qty' ? [...K.rows].sort((a, b) => b.q - a.q || b.amt - a.amt)
+      : st === 'amt' ? [...K.rows].sort((a, b) => b.amt - a.amt || b.q - a.q)
+      : st === 'days' ? [...K.rows].sort((a, b) => (a.days ?? 1e9) - (b.days ?? 1e9) || b.s - a.s) : base;
+    const zero = [...K.zero].sort((a, b) => b.s - a.s);
+    const mx = Math.max(1, ...K.rows.map(r => r.amt));
+    const dqc = n => n ? `<span class="${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</span>` : '<span class="na">0</span>';
+    const dd = r => r.days === null ? '<span class="na">-</span>' : r.days >= 60 ? `<span class="slow">${r.days >= 90 ? '90일+' : Math.round(r.days) + '일'}</span>` : Math.max(1, Math.round(r.days)) + '일';
+    const tr = (r, z) => `<tr${z ? ' class="z"' : ''}><td class="m">${r.kor ? `${E(r.kor)}<small>${E(r.m)}</small>` : E(r.m)}</td>
+      <td class="p hm">${r.p ? won(r.p) + '원' : '단가 없음'}</td><td>${z ? '<span class="na">없음</span>' : won(r.q) + '대'}${r.s ? `<small class="mo">30일 ${r.s}</small>` : ''}</td>
+      <td title="${r.p ? `변동 금액 ${sg(r.dq * r.p)}${won(Math.abs(r.dq * r.p))}원` : ''}">${dqc(r.dq)}</td>
+      <td class="hm">${r.s ? won(r.s) + '대' : '<span class="na">-</span>'}</td><td class="hm">${z ? '<span class="up">재고 없음</span>' : dd(r)}</td>
+      <td class="a">${r.amt ? won(r.amt) + '원' : '<span class="na">-</span>'}</td>
+      <td class="bar hm">${r.amt ? `<i style="width:${Math.max(1.5, r.amt / mx * 100).toFixed(1)}%"></i>` : ''}</td></tr>`;
+    $('kMdM').textContent = `${K.rows.length}개 모델` + (zero.length ? ` · 재고 없는데 최근 팔린 모델 ${zero.length}개는 맨 아래` : '');
+    $('kTbl').innerHTML = `<thead><tr><th>모델</th><th class="hm">단가</th><th>수량</th><th title="어제 하루 입고·복귀(+) / 개통·이관출고(−)">전일</th><th class="hm" title="${K.sRange} · ${K.sSrc}">30일 개통</th><th class="hm">소진 예상</th><th>재고금액</th><th class="hm"></th></tr></thead>
+      <tbody><tr class="tot"><td>합계</td><td class="hm"></td><td>${won(K.qty)}대</td><td>${dqc(K.dqN)}</td><td class="hm">${won(K.s30)}대</td><td class="hm"></td><td>${won(K.cur)}원</td><td class="hm"></td></tr>
+      ${rows.map(r => tr(r)).join('')}${zero.map(r => tr(r, 1)).join('')}</tbody>`;
+  }
+
+  function draw() {
+    const pts = K.pts, svg = $('kSvg'), wrap = $('kWrap'), tip = $('kTip');
+    if (!pts.length || !wrap.clientWidth) { svg.style.height = '0'; svg.innerHTML = ''; return; }
+    const W = Math.max(300, Math.round(wrap.clientWidth)), nr = W < 560, H = nr ? 220 : 270;
+    const pl = nr ? 8 : 52, pr = nr ? 8 : 14, pt = 26, pb = 28;
+    let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+    if (lo === hi) { lo -= lo * 0.03 || 1e6; hi += hi * 0.03 || 1e6; }
+    const pv = (hi - lo) * 0.12; lo = Math.max(0, lo - pv); hi += pv;
+    const X = i => pts.length === 1 ? (pl + (W - pl - pr) / 2) : pl + i * (W - pl - pr) / (pts.length - 1);
+    const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
+    const step = nice((hi - lo) / 3), yT = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) yT.push(v);
+    const xs = Math.ceil(pts.length / (nr ? 6 : 12));
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+    const area = `${line}L${X(pts.length - 1).toFixed(1)},${H - pb}L${X(0).toFixed(1)},${H - pb}Z`;
+    const iMax = pts.reduce((b, p, i) => p.v > pts[b].v ? i : b, 0), iMin = pts.reduce((b, p, i) => p.v < pts[b].v ? i : b, 0), iL = pts.length - 1;
+    const lab = (i, c) => { const x = Math.min(Math.max(X(i), pl + 20), W - pr - 20); return `<text x="${x.toFixed(1)}" y="${(Y(pts[i].v) - 9).toFixed(1)}" text-anchor="middle" style="font-size:11px;font-weight:700;fill:${c}">${eok(pts[i].v)}</text>`; };
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+    svg.innerHTML = `<defs><linearGradient id="kGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3182F6" stop-opacity=".16"/><stop offset="1" stop-color="#3182F6" stop-opacity="0"/></linearGradient></defs>
+      ${yT.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#F2F4F6"/>` + (nr ? `<text x="${pl + 2}" y="${(Y(v) - 4).toFixed(1)}" style="font-size:10px;fill:#B0B8C1">${eok(v)}</text>` : `<text x="${pl - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" style="font-size:11px;fill:#8B95A1">${eok(v)}</text>`)).join('')}
+      <line x1="${pl}" x2="${W - pr}" y1="${H - pb}" y2="${H - pb}" stroke="#E5E8EB"/>
+      ${pts.map((p, i) => (iL - i) % xs === 0 ? `<text x="${X(i).toFixed(1)}" y="${H - pb + 18}" text-anchor="${i === iL ? 'end' : i === 0 ? 'start' : 'middle'}" style="font-size:11px;fill:#8B95A1">${+p.d.slice(5, 7)}/${+p.d.slice(8)}</text>` : '').join('')}
+      <path d="${area}" fill="url(#kGr)"/>
+      <path d="${line}" fill="none" stroke="#3182F6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${pts.map((p, i) => p.snap ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="#3182F6"/>` : '').join('')}
+      ${[...new Set([iMax, iMin, iL])].map(i => lab(i, i === iL ? '#191F28' : '#6B7684')).join('')}
+      <line id="kX" y1="${pt}" y2="${H - pb}" stroke="#B0B8C1" stroke-dasharray="3 3" style="display:none"/>
+      <circle id="kDot" r="5" fill="#3182F6" stroke="#fff" stroke-width="2" style="display:none"/>
+      <rect id="kHit" x="${pl - 6}" y="0" width="${W - pl - pr + 12}" height="${H}" fill="transparent"/>`;
+    const hit = svg.querySelector('#kHit'), cx = svg.querySelector('#kX'), dot = svg.querySelector('#kDot');
+    const mv = e => {
+      const rc = svg.getBoundingClientRect(), sx = ((e.touches ? e.touches[0].clientX : e.clientX) - rc.left) * (W / rc.width);
+      const i = Math.max(0, Math.min(iL, pts.length === 1 ? 0 : Math.round((sx - pl) / ((W - pl - pr) / iL)))), p = pts[i], px = X(i), py = Y(p.v);
+      cx.style.display = dot.style.display = ''; cx.setAttribute('x1', px); cx.setAttribute('x2', px); dot.setAttribute('cx', px); dot.setAttribute('cy', py);
+      const df = i ? p.v - pts[i - 1].v : null;
+      tip.innerHTML = `<div><b>${+p.d.slice(5, 7)}월 ${+p.d.slice(8)}일 마감</b> <span class="e">${p.snap ? '기록값' : '추정'}</span></div><div>재고금액 <b>${won(p.v)}원</b></div>`
+        + (df !== null ? `<div class="e">전일 대비 ${sg(df)}${won(Math.abs(df))}원</div>` : '') + (p.out.n ? `<div class="e">개통·이관 ${p.out.n}대 · −${eok(p.out.a)}원</div>` : '');
+      tip.style.display = 'block';
+      const L = px / W * rc.width; tip.style.left = Math.min(rc.width - tip.offsetWidth - 2, Math.max(0, L + 14)) + 'px';
+      tip.style.top = Math.max(0, py / H * rc.height - tip.offsetHeight - 8) + 'px';
+    };
+    hit.onmousemove = mv; hit.ontouchstart = hit.ontouchmove = e => { mv(e); };
+    hit.onmouseleave = () => { tip.style.display = cx.style.display = dot.style.display = 'none'; };
+  }
+
+  document.getElementById('kSort').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !K.rows) return; K.sort = b.dataset.k; try { localStorage.setItem('k_sort', K.sort); } catch (x) {} table(); });
+  let rt = null; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (document.documentElement.classList.contains('v-stk') && K.rows) draw(); }, 150); });
+  // 화면에 들어올 때: 처음이거나 5분 지났으면 다시 불러옴, 아니면 그대로 그림(숨김 상태에선 폭이 0이라 다시 그림)
+  window.kShow = () => { if (!K.at || Date.now() - K.at > 5 * 60000) { if (!K.rows) render(); load(); } else requestAnimationFrame(draw); };
+  if (document.documentElement.classList.contains('v-stk')) window.kShow();
+})();
+</script>
 </body>
 </html>
