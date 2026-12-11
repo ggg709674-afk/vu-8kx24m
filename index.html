@@ -631,7 +631,7 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 .sv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid #F2F4F6;cursor:pointer;align-items:center}
 .sv:hover .nm{color:#3182F6}
 .sv .nm{font-size:14px;font-weight:700;color:#191F28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sv .ct{grid-column:1;font-size:12px;color:#8B95A1;font-variant-numeric:tabular-nums}
+.sv .ct{grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#8B95A1;font-variant-numeric:tabular-nums}
 .sv .sp{grid-row:1/3;grid-column:2}
 .sv .skd{display:inline-block;white-space:nowrap;font-size:11px;font-weight:600;color:#6B7684;background:#F2F4F6;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
 .sv0{padding:14px 0;font-size:13px;color:#B0B8C1}
@@ -1585,15 +1585,15 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
     <div class="s-nt">오늘 기기 ${fmt(L.dev || 0)}건 · 지난달 대비 = 워크라인 기준 어제까지, 지난달 같은 날짜까지와 비교</div>`;
   // 판매처 움직임
   const T = new Date(), cur = window.WVALL && WVALL[smIso(T).slice(0, 7)], mv = document.getElementById('sMov');
-  const head = `<div class="s-h"><h2>판매처 움직임</h2><span class="m">${rc ? '유효접수' : '개통'} · 최근 추이와 지난달 같은 기간 비교</span></div>`;
+  const head = `<div class="s-h"><h2>판매처 실적 변동</h2><span class="m">${rc ? '유효접수' : '개통'} 기준 · 최근 추이 및 전월 동기 대비</span></div>`;
   if (!cur || !cur.day) { mv.innerHTML = head + '<div class="sv0">날짜별 자료를 모으는 중이에요.</div>'; return; }
   const pm = WVALL[smIso(new Date(T.getFullYear(), T.getMonth() - 1, 1)).slice(0, 7)];
   const vs = [...new Set([...Object.keys(cur.day || {}), ...Object.keys((pm && pm.day) || {})])].filter(v => v && v !== '?');
   const all = []; ['i', 'u'].forEach(k => vs.forEach(v => { const x = slStat(v, k, b); if (x.vd === 'up' || x.vd === 'dn') all.push(Object.assign(x, { k, sc: Math.abs(x.avgP) * Math.sqrt(Math.max(x.mo, x.po || 0)) })); }));
   const li = vd => { const a = all.filter(x => x.vd === vd).sort((p, q) => q.sc - p.sc).slice(0, 4);
-    return a.length ? a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct"><span class="skd">${x.k === 'i' ? '인터넷' : '유심'}</span>이번 달 ${fmt(x.mo)} · 지난달 ${x.po == null ? '-' : fmt(x.po)}</span></div>`).join('')
-      : `<div class="sv0">${vd === 'up' ? '눈에 띄게 늘어난' : '눈에 띄게 줄어든'} 판매처가 없어요</div>`; };
-  mv.innerHTML = head + `<div class="smv"><div><h3><i style="background:#E5484D"></i>늘어나는 중</h3>${li('up')}</div><div><h3><i style="background:#3182F6"></i>줄어드는 중</h3>${li('dn')}</div></div>
+    return a.length ? a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct"><span class="skd">${x.k === 'i' ? '인터넷' : '유심'}</span>당월 ${fmt(x.mo)} · 전월 동기 ${x.po == null ? '-' : fmt(x.po)}</span></div>`).join('')
+      : `<div class="sv0">${vd === 'up' ? '증가' : '감소'} 판매처 없음</div>`; };
+  mv.innerHTML = head + `<div class="smv"><div><h3><i style="background:#E5484D"></i>증가</h3>${li('up')}</div><div><h3><i style="background:#3182F6"></i>감소</h3>${li('dn')}</div></div>
     <button class="s-more" type="button" onclick="openShopList()">판매처 실적추이 전체 보기</button>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest('#vS [data-go]'); if (t) { setView(t.dataset.go); return; }
