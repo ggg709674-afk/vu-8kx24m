@@ -1407,7 +1407,7 @@ function smRender() {
   const today = smVal(v, smIso(T), jb) || 0;
   // 판정: 최근 7일 평균(30일 대비) + 전월 같은 기간 대비 — 둘의 평균이 ±10% 넘으면 증가/감소
   const sc = [tr, SM.b === 'o' ? dO : dR].filter(x => x != null), avgP = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null;
-  const vd = avgP == null ? ['eq', '판단 자료 부족'] : avgP >= 10 ? ['up', `${bn} 늘어나는 중`] : avgP <= -10 ? ['dn', `${bn} 줄어드는 중`] : ['eq', `${bn} 비슷하게 유지`];
+  const vd = avgP == null ? ['eq', '판단 자료 부족'] : avgP >= 10 ? ['up', `${bn} 증가 추세`] : avgP <= -10 ? ['dn', `${bn} 감소 추세`] : ['eq', `${bn} 보합`];
   document.getElementById('smSub').innerHTML = `<span class="sm-v ${vd[0]}">${vd[1]}</span>`;
   // 추가 지표
   const dim = new Date(T.getFullYear(), T.getMonth() + 1, 0).getDate(), [pAll, pmA] = smSum(v, p1, pEnd, ji);
@@ -1445,7 +1445,7 @@ function smRender() {
         : `<div><div class="k">전체 중 비중(개통)</div><div class="v">${sh == null ? '-' : sh.toFixed(1) + '%'}<small>전월 같은 기간 ${psh == null ? '-' : psh.toFixed(1) + '%'}</small></div></div>`}
       <div><div class="k">접수 취소율 · 마지막 개통</div><div class="v">${cxr == null ? '-' : cxr.toFixed(1) + '%'}<small>${last == null ? '60일간 없음' : last === 0 ? '오늘 개통 있음' : last + '일 전 개통'}</small></div></div>
     </div>
-    <div class="sm-n">판정은 최근 7일 평균(30일 평균 대비)과 전월 같은 기간 대비를 함께 봐요. 둘의 평균이 ±10% 안이면 유지로 봐요. 그래프는 1일부터 쌓은 건수예요. 파란 선이 회색 선보다 위에 있으면 지난달보다 앞서는 중이에요. 월말 예상은 요일(일요일·공휴일 0)과 최근 평일 5일 접수 속도를 반영해요. 접수 예상은 앞으로 더 빠질 취소(전월 최종 취소율 기준)를 뺀 값이에요. 개통 예상은 접수 후 개통까지 ${PJ_LAG[SM.k]}영업일 걸린다고 보고, 전월 개통률(접수 대비)을 곱해요.</div>`;
+    <div class="sm-n">판정은 최근 7일 평균(30일 평균 대비)과 전월 같은 기간 대비를 함께 봐요. 둘의 평균이 ±10% 안이면 보합으로 봐요. 그래프는 1일부터 쌓은 건수예요. 파란 선이 회색 선보다 위에 있으면 지난달보다 앞서는 중이에요. 월말 예상은 요일(일요일·공휴일 0)과 최근 평일 5일 접수 속도를 반영해요. 접수 예상은 앞으로 더 빠질 취소(전월 최종 취소율 기준)를 뺀 값이에요. 개통 예상은 접수 후 개통까지 ${PJ_LAG[SM.k]}영업일 걸린다고 보고, 전월 개통률(접수 대비)을 곱해요.</div>`;
   document.querySelectorAll('#smK button').forEach(b => b.onclick = () => { SM.k = b.dataset.k; smRender(); });
   document.querySelectorAll('#smB button').forEach(b => b.onclick = () => { SM.b = b.dataset.b; smRender(); });
 }
@@ -1476,7 +1476,7 @@ function slStat(v, k, b) {
     sp.push(ok ? s / 7 : null); }
   return { v, mo, po: pm ? null : po, dM, a7, a30, tr, avgP, vd, last, sp, D, today: smVal(v, smIso(T), jb) || 0 };
 }
-const SL_VD = { up: ['up', '늘어나는 중'], dn: ['dn', '줄어드는 중'], eq: ['eq', '유지'], few: ['fw', '건수 적음'], na: ['fw', '자료 부족'] };
+const SL_VD = { up: ['up', '증가'], dn: ['dn', '감소'], eq: ['eq', '보합'], few: ['fw', '건수 적음'], na: ['fw', '자료 부족'] };
 function slSpark(sp, vd, w, h) {   // 7일 평균선을 부드러운 곡선 + 옅은 면 + 끝점으로
   const W = w || 150, H = h || 34, pts = sp.map((y, i) => y == null ? null : [i, y]).filter(Boolean);
   if (pts.length < 2) return '<span class="sl-nx">-</span>';
