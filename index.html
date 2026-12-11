@@ -1103,6 +1103,8 @@ document.getElementById('vmDaily').addEventListener('click',e=>{ if(e.target.id=
     const rcw = cnt.mode === 'rc' ? '접수' : '개통';
     const list = (k, nm) => { const a = feed.filter(e => e.k === k).slice(0, 5); return (a.length ? a : [{ empty: `아직 오늘 ${nm} ${rcw}이 없어요` }]).map(row).join(''); };
     ul.innerHTML = list('wire', '인터넷'); document.getElementById('uFeed').innerHTML = list('usim', '유심');
+    // 새 줄 효과는 한 번만: 숨은 화면의 줄은 애니메이션이 멈춰 있다가 화면 전환 때 다시 재생되므로 시간 지나면 표시를 지움 (2026-12-11)
+    if (document.querySelector('.dfeed li.new')) { clearTimeout(window.__nwT); window.__nwT = setTimeout(() => document.querySelectorAll('.dfeed li.new').forEach(li => li.classList.remove('new')), 2500); }
     if (vfOpen) vfRender();
     const cxOf = k => feed.filter(e => e.k === k && e.c).length;
     document.querySelectorAll('.fCntAll').forEach(x => x.textContent = cnt.usim);
@@ -1591,7 +1593,7 @@ function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(
 document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
 document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });   // 제목 자리 개통/접수 탭 (2026-12-11)
 document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.querySelectorAll('#moSw button').forEach(y=>y.classList.toggle('on',y===x)));   // 시안: 월 선택은 표시만
-function setView(v){ VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
+function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
   if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>setView(x.dataset.v));
