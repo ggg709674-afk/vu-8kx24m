@@ -675,7 +675,7 @@ html.boot body>#vuLock{visibility:visible}
 .kemp{padding:30px 0;text-align:center;color:#8B95A1;font-size:13px}
 @media (max-width:640px){.kti{grid-template-columns:repeat(2,minmax(0,1fr))}.kt:last-child{grid-column:1/-1}}
 @media (max-width:640px){.kti{gap:10px}.kt{padding:14px}.kt .v{font-size:21px}.kt .f{font-size:12px}
-  .ktb .hm{display:none}.ktb td,.ktb th{padding-left:6px;padding-right:6px}.ktb td{font-size:13px}.ktb td.m small{display:block;margin:2px 0 0}.ktb td.m{white-space:normal}.ktb small.mo{display:block;font-size:11px;font-weight:500;color:#8B95A1;margin-top:2px;white-space:nowrap}.kseg{margin-left:0}}
+  .ktb .hm{display:none}.ktb td,.ktb th{padding-left:4px;padding-right:4px}.ktb td{font-size:12.5px}.ktb th{font-size:11.5px}.ktb td.m small{display:block;margin:2px 0 0}.ktb td.m{white-space:normal}.ktb small.mo{display:block;font-size:11px;font-weight:500;color:#8B95A1;margin-top:2px;white-space:nowrap}.kseg{margin-left:0}}
 /* 배포: 기존 화면 버튼 */
 .stk.old{color:#6B7684}
 #moSw{display:none!important}   /* 월 선택은 아직 시안(표시만) — 배포본에서 숨김 */
@@ -816,7 +816,7 @@ html.boot body>#vuLock{visibility:visible}
     <div class="s-h"><h2>모델별 재고</h2><span class="m" id="kMdM"></span>
       <div class="kseg" id="kSort"><button data-k="base" class="on">기본</button><button data-k="qty">수량</button><button data-k="amt">재고금액</button></div></div>
     <div class="kwrap"><table class="ktb" id="kTbl"></table></div>
-    <div class="s-nt">재고금액 = 재고·택배가능·출고중·숨김·예약·훼손 수량 × 모델 출고가(우주커넥트 재고 현황표와 같은 기준). 전일 = 어제 하루 입고·복귀(+)와 개통·이관출고(−).</div>
+    <div class="s-nt">재고금액 = 재고·택배가능·출고중·숨김·예약·훼손 수량 × 모델 출고가(우주커넥트 재고 현황표와 같은 기준). 전일대비 = 어제 하루 입고·복귀(+)와 개통·이관출고(−), 재고변동금액 = 전일대비 수량 × 단가.</div>
   </section>
 </div></div>
 
@@ -2143,16 +2143,17 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       : st === 'amt' ? [...K.rows].sort((a, b) => b.amt - a.amt || b.q - a.q) : base;
     const zero = [...K.zero].sort((a, b) => b.s - a.s);
     const mx = Math.max(1, ...K.rows.map(r => r.amt));
+    const dac = n => n ? `<span class="${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${won(Math.abs(n))}원</span>` : '<span class="na">0원</span>';
     const dqc = n => n ? `<span class="${n > 0 ? 'up' : 'dn'}">${n > 0 ? '+' : '−'}${Math.abs(n)}</span>` : '<span class="na">0</span>';
     const tr = (r, z) => `<tr${z ? ' class="z"' : ''}><td class="m">${r.kor ? `${E(r.kor)}<small>${E(r.m)}</small>` : E(r.m)}</td>
       <td class="p hm">${r.p ? won(r.p) + '원' : '단가 없음'}</td><td>${z ? '<span class="na">없음</span>' : won(r.q) + '대'}${r.s ? `<small class="mo">30일 ${r.s}</small>` : ''}</td>
-      <td title="${r.p ? `변동 금액 ${sg(r.dq * r.p)}${won(Math.abs(r.dq * r.p))}원` : ''}">${dqc(r.dq)}</td>
+      <td>${dqc(r.dq)}${r.dq * r.p ? `<small class="mo">${sg(r.dq * r.p)}${eok(Math.abs(r.dq * r.p))}원</small>` : ''}</td><td class="hm">${dac(r.dq * r.p)}</td>
       <td class="hm">${r.s ? won(r.s) + '대' : '<span class="na">-</span>'}</td>
       <td class="a">${r.amt ? won(r.amt) + '원' : '<span class="na">-</span>'}</td>
       <td class="bar hm">${r.amt ? `<i style="width:${Math.max(1.5, r.amt / mx * 100).toFixed(1)}%"></i>` : ''}</td></tr>`;
     $('kMdM').textContent = `${K.rows.length}개 모델` + (zero.length ? ` · 재고 없는데 최근 팔린 모델 ${zero.length}개는 맨 아래` : '');
-    $('kTbl').innerHTML = `<thead><tr><th>모델</th><th class="hm">단가</th><th>수량</th><th title="어제 하루 입고·복귀(+) / 개통·이관출고(−)">전일</th><th class="hm" title="${K.sRange} · ${K.sSrc}">30일 개통</th><th>재고금액</th><th class="hm"></th></tr></thead>
-      <tbody><tr class="tot"><td>합계</td><td class="hm"></td><td>${won(K.qty)}대</td><td>${dqc(K.dqN)}</td><td class="hm">${won(K.s30)}대</td><td>${won(K.cur)}원</td><td class="hm"></td></tr>
+    $('kTbl').innerHTML = `<thead><tr><th>모델</th><th class="hm">단가</th><th>수량</th><th title="어제 하루 입고·복귀(+) / 개통·이관출고(−)">전일대비</th><th class="hm">재고변동금액</th><th class="hm" title="${K.sRange} · ${K.sSrc}">30일 개통</th><th>재고금액</th><th class="hm"></th></tr></thead>
+      <tbody><tr class="tot"><td>합계</td><td class="hm"></td><td>${won(K.qty)}대</td><td>${dqc(K.dqN)}${K.dqAmt ? `<small class="mo">${sg(K.dqAmt)}${eok(Math.abs(K.dqAmt))}원</small>` : ''}</td><td class="hm">${dac(K.dqAmt)}</td><td class="hm">${won(K.s30)}대</td><td>${won(K.cur)}원</td><td class="hm"></td></tr>
       ${rows.map(r => tr(r)).join('')}${zero.map(r => tr(r, 1)).join('')}</tbody>`;
   }
 
