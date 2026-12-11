@@ -645,6 +645,13 @@ html.boot body>#vuLock{visibility:visible}
 #vuLock input{width:100%;height:42px;border:1px solid #E5E8EB;border-radius:10px;font:inherit;font-size:15px;text-align:center;letter-spacing:.2em;outline:none;box-sizing:border-box}
 #vuLock input:focus{border-color:#3182F6}#vuErr{font-size:12px;color:#E5484D;min-height:16px;margin-top:6px}
 #vuLock button{width:100%;height:40px;border:0;border-radius:10px;background:#3182F6;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+/* ── 스크롤 시 상단 가운데 개통/접수 (2026-12-11) ── */
+.top-in{position:relative}
+.hbsF{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY(8px);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s;display:inline-flex;gap:2px;background:#F2F4F6;border-radius:11px;padding:3px;z-index:2}
+.hbsF.on{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+.hbsF button{border:0;background:none;font-family:inherit;font-size:14px;font-weight:750;letter-spacing:-.02em;color:#8B95A1;padding:6px 16px;border-radius:8px;cursor:pointer;line-height:1.2}
+.hbsF button:hover{color:#4E5968}.hbsF button.on{background:#fff;color:#3182F6;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+@media (max-width:640px){.hbsF{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-8px);background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.14);border:1px solid #E5E8EB;z-index:50}.hbsF.on{transform:translate(-50%,0)}.hbsF button{font-size:13px;padding:6px 14px}.hbsF button.on{background:#E8F3FF;box-shadow:none}}
 /* ── 재고현황 화면 (2026-12-11) ── */
 #vK{display:none}html.mode-g.v-stk #vD,html.mode-g.v-stk #vU,html.mode-g.v-stk #vS{display:none!important}html.mode-g.v-stk #vK{display:block}
 .stk.on{background:#191F28;border-color:#191F28;color:#fff}
@@ -705,6 +712,7 @@ html.boot body>#vuLock{visibility:visible}
   <nav class="nav">
     <button data-v="sum">요약</button><button class="on" data-v="vu">유선</button><button data-v="uit">UIT</button>
   </nav>
+  <div class="hbsF" id="hbsF" aria-label="개통·접수 기준"><button data-b="open" class="on">개통</button><button data-b="rc">접수</button></div>
   <div class="tr">
     <div class="hseg a3only" id="bsSw"><button data-b="open" class="on">개통 기준</button><button data-b="rc">접수 기준</button></div>
     <div class="hseg" id="moSw"><button class="on">12월</button><button>11월</button><button>10월</button></div>
@@ -716,7 +724,7 @@ html.boot body>#vuLock{visibility:visible}
   var stk=h.classList.contains('v-stk');
   document.querySelectorAll('header.top [data-v]').forEach(function(b){ b.classList.toggle('on', !stk && b.dataset.v===(uit?'uit':h.classList.contains('v-sum')?'sum':'vu')); });
   var kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on', stk);
-  document.querySelectorAll('#bsSw button').forEach(function(b){ b.classList.toggle('on', b.dataset.b===(rc?'rc':'open')); });
+  document.querySelectorAll('#bsSw button,#hbsF button').forEach(function(b){ b.classList.toggle('on', b.dataset.b===(rc?'rc':'open')); });
 }catch(e){} })();
 </script>
 
@@ -1578,15 +1586,24 @@ document.getElementById('vmShops').addEventListener('click', e => { if (e.target
 // ESC: 상세가 열려 있으면 상세만 닫고, 아니면 목록 닫기 (먼저 받아서 판단)
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SL.open && !SM.v) closeShopList(); }, true);
 
-function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(e){} document.documentElement.classList.toggle('bs-rc', b==='rc'); document.querySelectorAll('.bsSw button,#bsSw button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(e){} document.documentElement.classList.toggle('bs-rc', b==='rc'); document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
   renderGoals(); renderSections(); renderShops(); drawDaily(dUpto); renderUit(); renderSum(); if (window.feedApply) feedApply(); }
-document.querySelectorAll('.bsSw button,#bsSw button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
+document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
 document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });   // 제목 자리 개통/접수 탭 (2026-12-11)
 document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.querySelectorAll('#moSw button').forEach(y=>y.classList.toggle('on',y===x)));   // 시안: 월 선택은 표시만
 function setView(v){ VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
-  if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); }
+  if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>setView(x.dataset.v));
+// 스크롤해서 제목 옆 개통/접수가 상단 메뉴 뒤로 가면 메뉴 가운데에 같은 버튼 표시 (2026-12-11)
+(() => { const F = document.getElementById('hbsF'), hd = document.querySelector('header.top'); if (!F) return;
+  const H1 = { vu: 'hH1', uit: 'uH1', sum: 'sH1' };
+  let q = 0; const chk = () => { q = 0; const t = H1[VIEW] && document.querySelector('#' + H1[VIEW] + ' .hbs');
+    const on = !!t && t.getBoundingClientRect().bottom < Math.max(0, hd.getBoundingClientRect().bottom); F.classList.toggle('on', on); };
+  window._hbsChk = () => { if (!q) q = requestAnimationFrame(chk); };
+  addEventListener('scroll', window._hbsChk, { passive: true }); addEventListener('resize', window._hbsChk);
+  F.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });
+})();
 
 // ── 월말 예상(유선·UIT 공통) — 요약 화면과 각 화면이 같은 숫자를 쓰도록 하나로 (2026-12-11) ──
 function fcWire(L, k, rc) { const S = L.S, c = L.cnt[k], src = rc ? L.rc : L.op, arr = k === 'W' ? src.i : src.t, wa = k === 'W' ? L.wait.i : L.wait.t;
