@@ -763,6 +763,8 @@ html.boot body>#vuLock{visibility:visible}
 .pxt tr.fin td{font-size:16px;font-weight:800;color:#191F28;border-top:1.5px solid #191F28;border-bottom:0;background:#F9FAFB;padding-top:14px;padding-bottom:14px}
 .pxt tr.fin td.sm{background:#EEF4FF;color:#1B64DA}
 .pxt tr.fin td:first-child{background:#F9FAFB}
+.pxt tr.sec.rf td{padding-top:22px}
+.pxt tr.ref td{color:#4E5968;font-weight:600}.pxt tr.ref td:first-child{color:#4E5968}.pxt tr.ref td.neg{color:#E5484D}
 @media (max-width:640px){.pxt{min-width:0}.pxt th.sm,.pxt td.sm{display:none}.pxt th,.pxt td{padding:10px 5px}.pxt th:first-child,.pxt td:first-child{padding-left:4px;white-space:normal;word-break:keep-all;width:30%}.pxt td{font-size:12.5px}.pxt th{font-size:12px}.pxt td:first-child{font-size:13px}.pxt td:first-child small{font-size:10.5px}.pxt tr.vu td:first-child .tg{display:table;margin:0 0 3px}.pxt tr.fin td{font-size:13.5px}.pxt tr.sec td{padding:12px 4px 5px}}
 
 </style>
@@ -2405,7 +2407,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       `<tr class="vu"><td><span class="tg">벨류업</span>500M 이상<small>${f(v.g500)}건 × ${f(C.v500)}원 · 1706</small></td><td>${f(r.vI)}</td>${E}${E}<td class="sm">${f(r.vI)}</td></tr>` +
       `<tr class="vu"><td><span class="tg">벨류업</span>스탠다드 이상<small>${f(v.std)}건 × ${f(C.vStd)}원 · 1706</small></td>${E}<td>${f(r.vS)}</td>${E}<td class="sm">${f(r.vS)}</td></tr>` +
       `<tr class="vu"><td><span class="tg">벨류업</span>ALL 이상<small>${f(v.all)}건 × ${f(C.vAll)}원 · 1706</small></td>${E}<td>${f(r.vA)}</td>${E}<td class="sm">${f(r.vA)}</td></tr>` +
-      `<tr class="fin"><td>예상수익</td><td colspan="2" class="mg">${f(r.wire)}</td><td>${f(r.usim)}</td><td class="sm">${f(r.tot)}</td></tr>`;
+      `<tr class="fin"><td>예상수익</td><td colspan="2" class="mg">${f(r.wire)}</td><td>${f(r.usim)}</td><td class="sm">${f(r.tot)}</td></tr>` + selfRows(w, m, r);
     $('pWm').innerHTML =
       row('상부정산 합계', w.up, '', '', '정산금액') +
       row('전체정산 합계', -w.all, '−', '', '약정 + 번들 − 미비서류 − 기타') +
@@ -2427,6 +2429,18 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     $('pChk').innerHTML = chk.join('<br>');
     $('pInM').textContent = `${mo(ym)} 값 · 바꾸면 바로 다시 계산되고 저장됩니다`;
     document.querySelectorAll('#pIn input').forEach(i => { if (document.activeElement !== i) i.value = f(C[i.dataset.k]); });
+  }
+  // 자점(직영 2팀) 참고 줄 — 총액엔 안 들어감
+  function selfRows(w, m, r){
+    const T = ['1.시흥영업팀', '2.천안영업팀'], sh = n => n.replace(/^\d\./, '').replace('영업팀', '');
+    const head = `<tr class="sec rf"><td>참고 · 자점(직영 2팀)</td><td colspan="4" style="text-align:left">위 예상수익에는 안 들어간 금액</td></tr>`;
+    const mg = `<tr class="ref"><td>자점 마진</td><td colspan="2" class="mg${nc(r.wDir)}">${sg(r.wDir)}</td><td class="${nc(r.uDir)}">${sg(r.uDir)}</td><td class="sm${nc(r.wDir + r.uDir)}">${sg(r.wDir + r.uDir)}</td></tr>`;
+    if (!w.dirN || !w.team) return head + `<tr class="ref"><td>자점 실적</td><td colspan="4" class="e" style="text-align:center">다음 계산(수집기 전체 받기) 때부터 나옵니다</td></tr>` + mg;
+    const tn = (t, k) => ((w.team[t] && w.team[t].n[k]) || 0), tu = t => (m.team && m.team[t] && m.team[t].n['유심']) || 0;
+    const tm = t => { const a = w.team[t] || { up: 0, all: 0 }, b = (m.team && m.team[t]) || { up: 0, all: 0 }; return (a.up - a.all) + (b.up - b.all); };
+    let h = head + `<tr class="ref"><td>자점 실적</td><td>${f(w.dirN.inet)}</td><td>${f(w.dirN.tv)}</td><td>${f(m.dirN || 0)}</td><td class="sm">${f(w.dirN.inet + (m.dirN || 0))}</td></tr>`;
+    T.forEach(t => { h += `<tr class="ref sub"><td style="padding-left:22px;font-weight:500">${sh(t)}<small>마진 ${sg(tm(t))}</small></td><td>${f(tn(t, '인터넷'))}</td><td>${f(tn(t, 'TV'))}</td><td>${f(tu(t))}</td><td class="sm">${f(tn(t, '인터넷') + tu(t))}</td></tr>`; });
+    return h + mg;
   }
   let saveT = 0;
   function save(){
