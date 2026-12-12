@@ -686,6 +686,85 @@ html.boot body>#vuLock{visibility:visible}
 /* 배포: 기존 화면 버튼 */
 .stk.old{color:#6B7684}
 #moSw{display:none!important}   /* 월 선택은 아직 시안(표시만) — 배포본에서 숨김 */
+
+
+/* ── 수익현황(시안) ── */
+#vP{display:none}html.mode-g.v-pf #vD,html.mode-g.v-pf #vU,html.mode-g.v-pf #vS,html.mode-g.v-pf #vK{display:none!important}html.mode-g.v-pf #vP{display:block}
+#vP .dhl h1 .pv{font-variant-numeric:tabular-nums}
+#vP .dhl h1 .pu{font-size:.62em;font-weight:700;color:#8B95A1;margin-left:4px}
+#vP .ex{font-size:11.5px;font-weight:700;color:#B54708;background:#FFFAEB;padding:3px 8px;border-radius:999px}
+#vP .lv .mo{margin-left:auto}
+.pti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pcg{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:3px}
+.pcg.up{color:#067647;background:#ECFDF3}.pcg.dn{color:#B42318;background:#FEF3F2}
+.ptb td.g{font-weight:800;color:#191F28}
+.ptb tr.sub td{font-weight:500;color:#6B7684;font-size:13px;border-bottom-color:#F2F4F6}
+.ptb tr.sub td:first-child{padding-left:22px}
+.ptb tr.grp td{font-weight:750;color:#191F28;border-bottom:1px solid #E5E8EB}
+.ptb .neg{color:#E5484D}.ptb .pos{color:#191F28}
+.ptb td.x{color:#C4CAD1;font-weight:500}
+.ptb th small{display:block;font-size:10.5px;font-weight:500;color:#B0B8C1;margin-top:1px}
+/* 계산 흐름 */
+.pfl{display:flex;flex-direction:column}
+.pfl .r{display:flex;align-items:baseline;gap:10px;padding:10px 2px;border-bottom:1px solid #F2F4F6;font-variant-numeric:tabular-nums}
+.pfl .r .l{flex:1;min-width:0;font-size:14px;color:#4E5968;font-weight:600}
+.pfl .r .l small{display:block;font-size:12px;color:#8B95A1;font-weight:500;margin-top:2px}
+.pfl .r .o{width:16px;flex:none;text-align:center;font-weight:800;color:#8B95A1}
+.pfl .r .v{font-size:15px;font-weight:700;color:#191F28;white-space:nowrap}
+.pfl .r.eq{border-bottom:0;border-top:1.5px solid #D1D6DB;margin-top:2px;background:#F9FAFB;border-radius:0 0 8px 8px;padding-left:10px;padding-right:10px}
+.pfl .r.eq .l{color:#191F28;font-weight:800}.pfl .r.eq .v{font-size:18px;font-weight:800}
+.pfl .r.mid .l{color:#191F28;font-weight:750}
+.pfl .neg{color:#E5484D!important}
+/* 벨류업 */
+.pvu{display:flex;flex-direction:column;gap:16px}
+.pvu .it{display:flex;flex-direction:column;gap:7px}
+.pvu .t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pvu .t b{font-size:14px;font-weight:750;color:#191F28}
+.pvu .t .c{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px}
+.pvu .t .c.ok{color:#067647;background:#ECFDF3}.pvu .t .c.no{color:#B42318;background:#FEF3F2}
+.pvu .t .a{margin-left:auto;font-size:15px;font-weight:800;color:#191F28;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pvu .bar{position:relative;height:10px;border-radius:5px;background:#F2F4F6}
+.pvu .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#3182F6}
+.pvu .bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#191F28;border-radius:1px}
+.pvu .s{display:flex;gap:10px;font-size:12.5px;color:#6B7684;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.pvu .s span:last-child{margin-left:auto}
+.pvu .tot{display:flex;align-items:baseline;border-top:1.5px solid #D1D6DB;padding-top:12px;font-weight:800;color:#191F28}
+.pvu .tot span:last-child{margin-left:auto;font-size:18px;font-variant-numeric:tabular-nums}
+/* 기준값 */
+.pin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}
+.pin label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:650;color:#6B7684;min-width:0}
+.pin .iw{display:flex;align-items:center;height:38px;border:1px solid #E5E8EB;border-radius:9px;padding:0 12px;background:#fff}
+.pin .iw:focus-within{border-color:#3182F6;box-shadow:0 0 0 3px #E8F3FF}
+.pin input{border:0;outline:0;width:100%;min-width:0;font:inherit;font-size:14.5px;font-weight:700;color:#191F28;text-align:right;font-variant-numeric:tabular-nums;background:none}
+.pin .iw em{font-style:normal;font-size:12.5px;color:#8B95A1;margin-left:6px;white-space:nowrap}
+.pin .gl{grid-column:1/-1;font-size:13px;font-weight:800;color:#191F28;margin-top:4px}
+.pin .gl:first-child{margin-top:0}
+@media (max-width:980px){.pin{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pti{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pti .kt:last-child{grid-column:1/-1}
+  .ptb tr.sub td:first-child{padding-left:12px}.pfl .r .l{font-size:13px}.pfl .r .v{font-size:14px}.pfl .r.eq .v{font-size:16px}
+  #vP .dhl h1 .pu{font-size:.6em}.pcg{margin:6px 0 0 0}}
+
+/* 엑셀 구조 표 */
+.pxt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:640px}
+.pxt th{font-size:12.5px;font-weight:700;color:#4E5968;text-align:right;padding:10px 14px;background:#F9FAFB;border-bottom:1px solid #E5E8EB;white-space:nowrap}
+.pxt td{font-size:14.5px;font-weight:600;color:#333D4B;text-align:right;padding:12px 14px;border-bottom:1px solid #F2F4F6;white-space:nowrap}
+.pxt th:first-child,.pxt td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+.pxt th:first-child{background:#F9FAFB}
+.pxt td:first-child{font-weight:700;color:#191F28}
+.pxt td:first-child small{display:block;font-size:11.5px;font-weight:500;color:#8B95A1;margin-top:2px}
+.pxt th.sm,.pxt td.sm{background:#F7F9FC}.pxt th.sm{color:#191F28}
+.pxt td.mg{text-align:center}
+.pxt td.e{color:#D1D6DB;font-weight:500}
+.pxt .neg{color:#E5484D}
+.pxt tr.sec td{background:none;font-size:12px;font-weight:700;color:#8B95A1;padding:16px 14px 6px;border-bottom:1px solid #E5E8EB}
+.pxt tr.sec td:first-child{background:#fff}
+.pxt tr.vu td:first-child .tg{display:inline-block;font-size:11px;font-weight:700;color:#1B64DA;background:#E8F3FF;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.pxt tr.vu td:first-child .tg.gr{color:#6941C6;background:#F4F3FF}
+.pxt tr.fin td{font-size:16px;font-weight:800;color:#191F28;border-top:1.5px solid #191F28;border-bottom:0;background:#F9FAFB;padding-top:14px;padding-bottom:14px}
+.pxt tr.fin td.sm{background:#EEF4FF;color:#1B64DA}
+.pxt tr.fin td:first-child{background:#F9FAFB}
+@media (max-width:640px){.pxt{min-width:0}.pxt th.sm,.pxt td.sm{display:none}.pxt th,.pxt td{padding:10px 5px}.pxt th:first-child,.pxt td:first-child{padding-left:4px;white-space:normal;word-break:keep-all;width:30%}.pxt td{font-size:12.5px}.pxt th{font-size:12px}.pxt td:first-child{font-size:13px}.pxt td:first-child small{font-size:10.5px}.pxt tr.vu td:first-child .tg{display:table;margin:0 0 3px}.pxt tr.fin td{font-size:13.5px}.pxt tr.sec td{padding:12px 4px 5px}}
+
 </style>
 <script>
 /* 첫 화면 전에: 준비될 때까지 숨김(최대 2.5초) + 화면 모드(A3)·메뉴(유선/UIT) 미리 맞춤 — 새로고침 흔들림 방지 */
@@ -694,7 +773,7 @@ html.boot body>#vuLock{visibility:visible}
   window.__bootDone=function(){ h.classList.remove('boot'); }; setTimeout(window.__bootDone,2500);
   try{ var q=location.hash.slice(1);
     if(!q||q==='a3'||q==='uit'){ h.classList.add('mode-a3','mode-g'); h.dataset.fv='3'; }
-    var v=q==='uit'?'uit':(localStorage.getItem('td_view')||'vu'); if(v==='uit') h.classList.add('v-uit'); if(v==='sum') h.classList.add('v-sum'); if(v==='stk') h.classList.add('v-stk');
+    var v=q==='uit'?'uit':(localStorage.getItem('td_view')||'vu'); if(v==='uit') h.classList.add('v-uit'); if(v==='sum') h.classList.add('v-sum'); if(v==='stk') h.classList.add('v-stk'); if(v==='pf') h.classList.add('v-pf');
     if(localStorage.getItem('td_basis')==='rc') h.classList.add('bs-rc');
   }catch(e){} })();
 </script>
@@ -716,14 +795,15 @@ html.boot body>#vuLock{visibility:visible}
   <div class="tr">
     <div class="hseg a3only" id="bsSw"><button data-b="open" class="on">개통 기준</button><button data-b="rc">접수 기준</button></div>
     <div class="hseg" id="moSw"><button class="on">12월</button><button>11월</button><button>10월</button></div>
+        <button class="stk" id="pfBtn" title="수익현황" onclick="setView('pf')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg>수익현황</button>
         <button class="stk" id="stkBtn" title="재고현황" onclick="setView('stk')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>재고현황</button>
   </div>
 </div></header>
 <script>/* 상단 메뉴 강조를 첫 화면 전에 맞춤(메뉴는 숨기지 않으므로 바뀌는 게 보이면 안 됨) */
 (function(){ try{ var h=document.documentElement, uit=h.classList.contains('v-uit'), rc=h.classList.contains('bs-rc');
-  var stk=h.classList.contains('v-stk');
+  var stk=h.classList.contains('v-stk')||h.classList.contains('v-pf'); var pb=document.getElementById('pfBtn'); if(pb) pb.classList.toggle('on', h.classList.contains('v-pf'));
   document.querySelectorAll('header.top [data-v]').forEach(function(b){ b.classList.toggle('on', !stk && b.dataset.v===(uit?'uit':h.classList.contains('v-sum')?'sum':'vu')); });
-  var kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on', stk);
+  var kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on', h.classList.contains('v-stk'));
   document.querySelectorAll('#bsSw button,#hbsF button').forEach(function(b){ b.classList.toggle('on', b.dataset.b===(rc?'rc':'open')); });
 }catch(e){} })();
 </script>
@@ -810,6 +890,44 @@ html.boot body>#vuLock{visibility:visible}
     <section class="dcard stb" id="sNum"></section>
     <section class="dcard stb" id="sMov"></section>
   </div>
+</div></div>
+
+
+<div id="vP"><div class="dw">
+  <div class="dcard dhl"><div class="lv"><i></i><span class="plv" id="pLv">수익현황 불러오는 중</span><span class="mo" id="pMo"></span></div>
+    <h1 id="pH1">수익현황</h1><div class="sb" id="pSb"></div></div>
+  <div class="pti" id="pTiles"></div>
+  <section class="dcard stb">
+    <div class="s-h"><h2 id="pTt">SKT 상품별 판매 및 수익</h2><span class="m">예상수익 = 수수료수익 + 판매마진 + UIT GR + 벨류업</span></div>
+    <div class="kwrap"><table class="pxt" id="pTbl"></table></div>
+    <div class="s-nt">워크라인 개통일 기준 · 개통완료만 · 1702+1706 (벨류업·UIT 그레이드는 1706만) · 기기 제외. 수수료수익 = 실적 × 수수료 기준금액 × 개월 수. 판매마진은 직영 2팀(시흥·천안) 몫을 빼고, 상부 금액에 섞인 벨류업·UIT GR도 빼서 아래 줄로 따로 적습니다.</div>
+  </section>
+  <div class="srow">
+    <section class="dcard stb">
+      <div class="s-h"><h2>유선 판매마진 계산</h2><span class="m">인터넷 + TV + 정산추가</span></div>
+      <div class="pfl" id="pWm"></div>
+    </section>
+    <section class="dcard stb">
+      <div class="s-h"><h2>유심 판매마진 계산</h2><span class="m">기기 제외</span></div>
+      <div class="pfl" id="pUm"></div>
+      <div class="s-nt" id="pChk"></div>
+    </section>
+  </div>
+  <section class="dcard stb">
+    <div class="s-h"><h2>기준값</h2><span class="m" id="pInM">달마다 따로 저장됩니다</span></div>
+    <div class="pin" id="pIn">
+      <div class="gl">수수료 기준금액 <span style="font-weight:500;color:#8B95A1;font-size:12px">최근 12개월 평균</span></div>
+      <label>인터넷<span class="iw"><input data-k="fInet" inputmode="numeric"><em>원</em></span></label>
+      <label>TV<span class="iw"><input data-k="fTv" inputmode="numeric"><em>원</em></span></label>
+      <label>유심<span class="iw"><input data-k="fUsim" inputmode="numeric"><em>원</em></span></label>
+      <label>개월 수<span class="iw"><input data-k="months" inputmode="numeric"><em>개월</em></span></label>
+      <div class="gl">벨류업 · UIT GR 건당 금액</div>
+      <label>인터넷 500M 이상<span class="iw"><input data-k="v500" inputmode="numeric"><em>원</em></span></label>
+      <label>TV 스탠다드 이상<span class="iw"><input data-k="vStd" inputmode="numeric"><em>원</em></span></label>
+      <label>TV All 이상<span class="iw"><input data-k="vAll" inputmode="numeric"><em>원</em></span></label>
+      <label>UIT GR<span class="iw"><input data-k="gr" inputmode="numeric"><em>원</em></span></label>
+    </div>
+  </section>
 </div></div>
 
 <div id="vK"><div class="dw">
@@ -1593,9 +1711,9 @@ function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(
 document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
 document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });   // 제목 자리 개통/접수 탭 (2026-12-11)
 document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.querySelectorAll('#moSw button').forEach(y=>y.classList.toggle('on',y===x)));   // 시안: 월 선택은 표시만
-function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
+function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); document.documentElement.classList.toggle('v-pf',v==='pf'); const pb=document.getElementById('pfBtn'); if(pb) pb.classList.toggle('on',v==='pf'); if(v==='sum') renderSum();
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
-  if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
+  if(v==='stk'&&window.kShow) window.kShow(); else if(v==='pf'&&window.pShow) window.pShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>setView(x.dataset.v));
 // 스크롤해서 제목 옆 개통/접수가 상단 메뉴 뒤로 가면 메뉴 가운데에 같은 버튼 표시 (2026-12-11)
 (() => { const F = document.getElementById('hbsF'), hd = document.querySelector('header.top'); if (!F) return;
@@ -1715,7 +1833,7 @@ function setTheme(t) {
   scrollTo(0, 0);
 }
 document.querySelectorAll('.sw button').forEach(b => b.onclick = () => setTheme(b.dataset.t));
-const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','a3'].includes(q) ? q : 'a3'); if(q==='uit'){ setTheme('a3'); setView('uit'); } else { let sv=null; try{ sv=localStorage.getItem('td_view'); }catch(e){} if(sv==='uit'||sv==='sum'||sv==='stk') setView(sv); }   // 새로고침해도 보던 메뉴 유지
+const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','a3'].includes(q) ? q : 'a3'); if(q==='uit'){ setTheme('a3'); setView('uit'); } else { let sv=null; try{ sv=localStorage.getItem('td_view'); }catch(e){} if(sv==='uit'||sv==='sum'||sv==='stk'||sv==='pf') setView(sv); }   // 새로고침해도 보던 메뉴 유지
 </script>
 <script>
 // ───────── 실데이터 연결 (실제 벨류업 페이지와 같은 공유 저장소 vu_shared 를 읽기만 함) ─────────
@@ -2227,5 +2345,116 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   if (document.documentElement.classList.contains('v-stk')) window.kShow();
 })();
 </script>
+
+<script>
+/* 수익현황 — 정산 자동수집기(wl-collector, 하루 3번 전체 받을 때)가 계산해 올린 vu_shared 'pfm_YYYY-MM'(합계·건수만) + 기준값 'pf_cfg' (2026-12-12) */
+(function(){
+  const SB = 'https://qpexfvwrlwkpjyihlnwz.supabase.co', KEY = 'sb_publishable_jHI1F0XBC9cYC1d43-MoBA_JFqLQdky';
+  const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  const get = q => fetch(`${SB}/rest/v1/vu_shared?${q}`, { headers: H }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const DEF = { fInet: 1161, fTv: 363, fUsim: 1856, months: 28, v500: 20000, vStd: 10000, vAll: 10000, gr: 45454 };
+  const $ = id => document.getElementById(id), f = n => Math.round(n).toLocaleString('ko-KR');
+  const sg = n => (Math.round(n) < 0 ? '−' : '') + f(Math.abs(n));
+  const man = n => (n < 0 ? '−' : '') + f(Math.abs(n) / 1e4) + '만';
+  const nc = n => Math.round(n) < 0 ? ' neg' : '';
+  const mo = ym => +ym.slice(5) + '월';
+  const prevYm = ym => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 2, 1)); return d.toISOString().slice(0, 7); };
+  const S = { data: {}, cfg: {}, ym: null, at: 0 };
+  function cfgOf(ym){
+    if (S.cfg[ym]) return S.cfg[ym];
+    const ks = Object.keys(S.cfg).sort(), e = ks.filter(k => k < ym).pop() || ks.find(k => k > ym);
+    return Object.assign({}, DEF, e ? S.cfg[e] : {});
+  }
+  function calc(d, C){
+    const w = d.wire, m = d.mobile, v = w.vu;
+    const feeI = w.inet * C.fInet * C.months, feeT = w.tv * C.fTv * C.months, feeU = m.usim * C.fUsim * C.months;
+    const vI = v.g500 * C.v500, vS = v.std * C.vStd, vA = v.all * C.vAll, vu = vI + vS + vA;
+    const wRaw = w.up - w.all, wDir = w.dirUp - w.dirAll, wM = wRaw - wDir - vu;
+    const grA = m.gr * C.gr, uRaw = m.up - m.all, uDir = m.dirUp - m.dirAll, uM = uRaw - uDir - grA;
+    const wire = feeI + feeT + wM + vu, usim = feeU + uM + grA;
+    return { feeI, feeT, feeU, vI, vS, vA, vu, wRaw, wDir, wM, grA, uRaw, uDir, uM, wire, usim, tot: wire + usim };
+  }
+  function row(l, v, o, cls, sm){ return `<div class="r ${cls||''}"><span class="o">${o||''}</span><span class="l">${l}${sm?`<small>${sm}</small>`:''}</span><span class="v${nc(v)}">${sg(v)}</span></div>`; }
+  function chg(a, b, lbl){ const dv = a - b; return `<span class="pcg ${dv >= 0 ? 'up' : 'dn'}">${lbl}보다 ${dv >= 0 ? '+' : '−'}${man(Math.abs(dv)).replace('−','')}</span>`; }
+  function render(){
+    const ym = S.ym, d = S.data[ym];
+    $('pMo').innerHTML = Object.keys(S.data).sort().reverse().slice(0, 4).map(k => `<button data-m="${k}" class="${k === ym ? 'on' : ''}">${mo(k)}</button>`).join('');
+    if (!d) { $('pLv').textContent = '수익현황 자료가 아직 없어요'; return; }
+    const C = cfgOf(ym), r = calc(d, C), w = d.wire, m = d.mobile, v = w.vu;
+    const pd = S.data[prevYm(ym)], pr = pd ? calc(pd, cfgOf(prevYm(ym))) : null, pl = mo(prevYm(ym));
+    const cur = ym === new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+    const at = new Date(d.savedAt), atS = `${at.getMonth() + 1}/${at.getDate()} ${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+    $('pLv').textContent = `${mo(ym)}${cur ? ' (진행 중)' : ''} · 개통완료 기준 · 부가세 별도 · ${atS} 계산`;
+    $('pTt').textContent = `SKT ${mo(ym)} 상품별 판매 및 수익`;
+    $('pH1').innerHTML = `${mo(ym)} 예상수익&nbsp;<span class="pv">${f(r.tot)}</span><span class="pu">원</span>${pr ? chg(r.tot, pr.tot, pl) : ''}`;
+    $('pSb').textContent = `유선 ${man(r.wire)} · 유심 ${man(r.usim)}`;
+    const pf = (a, b) => b ? ` · ${pl} ${b}` : '';
+    $('pTiles').innerHTML =
+      `<div class="kt"><div class="k">유선 예상수익</div><div class="v">${man(r.wire)}<small>원</small></div><div class="f">인터넷 ${f(w.inet)}건 · TV ${f(w.tv)}건 · 벨류업 ${man(r.vu)}${pf(0, pr && man(pr.wire))}</div></div>` +
+      `<div class="kt"><div class="k">유심 예상수익</div><div class="v">${man(r.usim)}<small>원</small></div><div class="f">유심 ${f(m.usim)}건 · UIT GR ${man(r.grA)}${pf(0, pr && man(pr.usim))}</div></div>` +
+      `<div class="kt"><div class="k">전체 수량</div><div class="v">${f(w.inet + m.usim)}<small>건</small></div><div class="f">인터넷 ${f(w.inet)} + 유심 ${f(m.usim)} (TV 제외)${pf(0, pd && f(pd.wire.inet + pd.mobile.usim) + '건')}</div></div>`;
+    const E = '<td class="e">–</td>';
+    $('pTbl').innerHTML =
+      `<tr><th>항목</th><th>인터넷</th><th>TV</th><th>유심</th><th class="sm">합계</th></tr>` +
+      `<tr><td>실적<small>1702 ${w.byCode.inet[1702] + w.byCode.tv[1702] + m.byCode[1702]}건 포함</small></td><td>${f(w.inet)}</td><td>${f(w.tv)}</td><td>${f(m.usim)}</td><td class="sm">${f(w.inet + m.usim)}<small style="display:block;font-size:11px;font-weight:500;color:#8B95A1">TV 제외</small></td></tr>` +
+      `<tr><td>수수료 기준금액</td><td>${f(C.fInet)}</td><td>${f(C.fTv)}</td><td>${f(C.fUsim)}</td><td class="sm e">–</td></tr>` +
+      `<tr><td>수수료수익<small>실적 × 기준금액 × ${C.months}개월</small></td><td>${f(r.feeI)}</td><td>${f(r.feeT)}</td><td>${f(r.feeU)}</td><td class="sm">${f(r.feeI + r.feeT + r.feeU)}</td></tr>` +
+      `<tr><td>판매마진<small>인터넷·TV는 합쳐서 계산</small></td><td colspan="2" class="mg${nc(r.wM)}">${sg(r.wM)}</td><td class="${nc(r.uM)}">${sg(r.uM)}</td><td class="sm${nc(r.wM + r.uM)}">${sg(r.wM + r.uM)}</td></tr>` +
+      `<tr class="sec"><td>따로 받는 금액</td><td colspan="4"></td></tr>` +
+      `<tr class="vu"><td><span class="tg gr">GR</span>UIT 그레이드<small>${f(m.gr)}건 × ${f(C.gr)}원 · 1706</small></td>${E}${E}<td>${f(r.grA)}</td><td class="sm">${f(r.grA)}</td></tr>` +
+      `<tr class="vu"><td><span class="tg">벨류업</span>500M 이상<small>${f(v.g500)}건 × ${f(C.v500)}원 · 1706</small></td><td>${f(r.vI)}</td>${E}${E}<td class="sm">${f(r.vI)}</td></tr>` +
+      `<tr class="vu"><td><span class="tg">벨류업</span>스탠다드 이상<small>${f(v.std)}건 × ${f(C.vStd)}원 · 1706</small></td>${E}<td>${f(r.vS)}</td>${E}<td class="sm">${f(r.vS)}</td></tr>` +
+      `<tr class="vu"><td><span class="tg">벨류업</span>ALL 이상<small>${f(v.all)}건 × ${f(C.vAll)}원 · 1706</small></td>${E}<td>${f(r.vA)}</td>${E}<td class="sm">${f(r.vA)}</td></tr>` +
+      `<tr class="fin"><td>예상수익</td><td colspan="2" class="mg">${f(r.wire)}</td><td>${f(r.usim)}</td><td class="sm">${f(r.tot)}</td></tr>`;
+    $('pWm').innerHTML =
+      row('상부정산 합계', w.up, '', '', '정산금액') +
+      row('전체정산 합계', -w.all, '−', '', '약정 + 번들 − 미비서류 − 기타') +
+      row('원 마진', r.wRaw, '=', 'mid') +
+      row('직영 2팀 마진', -r.wDir, '−', '', '시흥영업팀 · 천안영업팀') +
+      row('벨류업 (따로 적음)', -r.vu, '−') +
+      row('유선 판매마진', r.wM, '=', 'eq');
+    $('pUm').innerHTML =
+      row('상부정산 합계', m.up, '', '', '약정 또는 동판수수료 (GR 포함)') +
+      row('전체정산 합계', -m.all, '−', '', '약정 또는 동판수수료') +
+      row('원 마진', r.uRaw, '=', 'mid') +
+      row('직영 2팀 마진', -r.uDir, '−') +
+      row('UIT GR (따로 적음)', -r.grA, '−') +
+      row('유심 판매마진', r.uM, '=', 'eq');
+    const chk = [];
+    if (d.excluded.wireNotDone + d.excluded.mobileNotDone) chk.push(`개통완료가 아닌 줄(해지·철회 등) 유선 ${d.excluded.wireNotDone} · 무선 ${d.excluded.mobileNotDone}줄은 뺌`);
+    if (v.upsellUnmatched) chk.push(`업셀링 ${v.upsell}건 중 ${v.upsellUnmatched}건은 같은 달 TV 줄을 못 찾아 벨류업 등급에 반영 안 됨`);
+    if (m.both) chk.push(`<b style="color:#B54708">약정·동판수수료가 둘 다 있는 줄 ${m.both}개 — 입력 확인 필요</b>`);
+    $('pChk').innerHTML = chk.join('<br>');
+    $('pInM').textContent = `${mo(ym)} 값 · 바꾸면 바로 다시 계산되고 저장됩니다`;
+    document.querySelectorAll('#pIn input').forEach(i => { if (document.activeElement !== i) i.value = f(C[i.dataset.k]); });
+  }
+  let saveT = 0;
+  function save(){
+    clearTimeout(saveT); saveT = setTimeout(() => {
+      fetch(`${SB}/rest/v1/vu_shared`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }, H),
+        body: JSON.stringify({ id: 'pf_cfg', data: S.cfg, updated_at: new Date().toISOString() }) }).catch(() => {});
+    }, 600);
+  }
+  document.querySelectorAll('#pIn input').forEach(i => i.addEventListener('input', () => {
+    if (!S.ym) return; const n = +i.value.replace(/[^\d]/g, '');
+    S.cfg[S.ym] = Object.assign({}, cfgOf(S.ym), { [i.dataset.k]: n }); i.value = n ? f(n) : ''; render(); save();
+  }));
+  $('pMo').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; S.ym = b.dataset.m; try { localStorage.setItem('pf_mo', S.ym); } catch (x) {} render(); });
+  async function load(){
+    S.at = Date.now();
+    try {
+      const rows = await get('select=id,data&or=(id.like.pfm_*,id.eq.pf_cfg)');
+      S.data = {}; rows.forEach(r => { if (r.id === 'pf_cfg') S.cfg = r.data || {}; else S.data[r.id.slice(4)] = r.data; });
+      const ks = Object.keys(S.data).sort(); let want = null; try { want = localStorage.getItem('pf_mo'); } catch (x) {}
+      const cur = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+      S.ym = S.data[want] ? want : (ks.filter(k => k < cur).pop() || ks.pop() || null);
+      render();
+    } catch (e) { $('pLv').textContent = '수익현황을 못 불러왔어요 (' + e.message + ')'; }
+  }
+  window.pShow = () => { if (!S.at || Date.now() - S.at > 5 * 60e3) load(); };
+  if (document.documentElement.classList.contains('v-pf')) window.pShow();
+})();
+</script>
+
 </body>
 </html>
