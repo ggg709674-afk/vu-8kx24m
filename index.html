@@ -765,19 +765,20 @@ html.boot body>#vuLock{visibility:visible}
 .pxt tr.fin td:first-child{background:#F9FAFB}
 .pxt tr.sec.rf td{padding-top:22px}
 .pxt tr.ref td{color:#4E5968;font-weight:600}.pxt tr.ref td:first-child{color:#4E5968}.pxt tr.ref td.neg{color:#E5484D}
-@media (max-width:640px){.pxt{min-width:0}.pxt th.sm,.pxt td.sm{display:none}.pxt th,.pxt td{padding:10px 5px}.pxt th:first-child,.pxt td:first-child{padding-left:4px;white-space:normal;word-break:keep-all;width:30%}.pxt td{font-size:12.5px}.pxt th{font-size:12px}.pxt td:first-child{font-size:13px}.pxt td:first-child small{font-size:10.5px}.pxt tr.vu td:first-child .tg{display:table;margin:0 0 3px}.pxt tr.fin td{font-size:13.5px}.pxt tr.sec td{padding:12px 4px 5px}}
+@media (max-width:640px){.pxt{min-width:0}.pxt th.sm,.pxt td.sm{display:none}.pxt th,.pxt td{padding:10px 5px}.pxt th:first-child,.pxt td:first-child{padding-left:4px;white-space:normal;word-break:keep-all;width:30%}.pxt td{font-size:12.5px}.pxt th{font-size:12px}.pxt td:first-child{font-size:13px}.pxt td:first-child small{font-size:10.5px}.pxt tr.vu td:first-child .tg{display:table;margin:0 0 3px}.pxt tr.fin td{font-size:13.5px}.pxt tr.sec td{padding:12px 4px 5px}.pxt tr.ref td{font-size:12px;padding-left:3px;padding-right:3px}.pxt td{padding-left:4px;padding-right:4px}.pxt tr.ref td:first-child{font-size:12.5px}}
 /* ── 실시간 하단 알림 (2026-12-12) ── */
-#lvToast{position:fixed;left:50%;bottom:28px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:999px;background:#191F28;color:#fff;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.22);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+#lvToast{position:fixed;left:50%;bottom:28px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:999px;background:#fff;color:#191F28;border:1px solid #E5E8EB;font-size:14px;line-height:1.3;white-space:nowrap;box-shadow:0 8px 28px rgba(0,27,55,.14);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 #lvToast.on{opacity:1;transform:translate(-50%,0)}
 #lvToast.on.bump{animation:tbump .35s ease}
 @keyframes tbump{0%{transform:translate(-50%,0) scale(.96)}60%{transform:translate(-50%,0) scale(1.03)}100%{transform:translate(-50%,0) scale(1)}}
-#lvToast i{flex:none;width:8px;height:8px;border-radius:50%;background:#F04452}
-#lvToast.rc i{background:#3182F6}
+#lvToast i{flex:none;width:8px;height:8px;border-radius:50%;background:#F04452;box-shadow:0 0 0 4px rgba(240,68,82,.15)}
+#lvToast.rc i{background:#3182F6;box-shadow:0 0 0 4px rgba(49,130,246,.15)}
+#lvToast>b{color:#F04452}#lvToast.rc>b{color:#1B64DA}
 #lvToast b{font-weight:700}
-#lvToast .k{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.14)}
+#lvToast .k{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#E8F3FF;color:#1B64DA}
 #lvToast .p{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-#lvToast .p small{font-size:12px;font-weight:500;color:#B0B8C1}
-#lvToast .s{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;color:#B0B8C1}
+#lvToast .p small{font-size:12px;font-weight:500;color:#8B95A1}
+#lvToast .s{flex:0 1 auto;min-width:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;color:#6B7684}
 #lvToast b{flex:none}
 @media (max-width:640px){#lvToast{bottom:18px;bottom:calc(18px + env(safe-area-inset-bottom));padding:11px 16px;gap:8px;font-size:13px}}
 
@@ -942,6 +943,10 @@ html.boot body>#vuLock{visibility:visible}
       <label>TV 스탠다드 이상<span class="iw"><input data-k="vStd" inputmode="numeric"><em>원</em></span></label>
       <label>TV All 이상<span class="iw"><input data-k="vAll" inputmode="numeric"><em>원</em></span></label>
       <label>UIT GR<span class="iw"><input data-k="gr" inputmode="numeric"><em>원</em></span></label>
+      <div class="gl">자점 기준 마진 <span style="font-weight:500;color:#8B95A1;font-size:12px">세트·건당 — 실제와 비교용</span></div>
+      <label>인터넷 단독<span class="iw"><input data-k="sSingle" inputmode="numeric"><em>원</em></span></label>
+      <label>인터넷+TV 번들<span class="iw"><input data-k="sBundle" inputmode="numeric"><em>원</em></span></label>
+      <label>유심<span class="iw"><input data-k="sUsim" inputmode="numeric"><em>원</em></span></label>
     </div>
   </section>
 </div></div>
@@ -2380,7 +2385,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   const SB = 'https://qpexfvwrlwkpjyihlnwz.supabase.co', KEY = 'sb_publishable_jHI1F0XBC9cYC1d43-MoBA_JFqLQdky';
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   const get = q => fetch(`${SB}/rest/v1/vu_shared?${q}`, { headers: H }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  const DEF = { fInet: 1161, fTv: 363, fUsim: 1856, months: 28, v500: 20000, vStd: 10000, vAll: 10000, gr: 45454 };
+  const DEF = { fInet: 1161, fTv: 363, fUsim: 1856, months: 28, v500: 20000, vStd: 10000, vAll: 10000, gr: 45454, sSingle: 100000, sBundle: 150000, sUsim: 100000 };
   const $ = id => document.getElementById(id), f = n => Math.round(n).toLocaleString('ko-KR');
   const sg = n => (Math.round(n) < 0 ? '−' : '') + f(Math.abs(n));
   const man = n => (n < 0 ? '−' : '') + f(Math.abs(n) / 1e4) + '만';
@@ -2466,8 +2471,23 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const tm = t => { const a = w.team[t] || { up: 0, all: 0 }, b = (m.team && m.team[t]) || { up: 0, all: 0 }; return (a.up - a.all) + (b.up - b.all); };
     let h = head + `<tr class="ref"><td>자점 실적</td><td>${f(w.dirN.inet)}</td><td>${f(w.dirN.tv)}</td><td>${f(m.dirN || 0)}</td><td class="sm">${f(w.dirN.inet + (m.dirN || 0))}</td></tr>`;
     T.forEach(t => { h += `<tr class="ref sub"><td style="padding-left:22px;font-weight:500">${sh(t)}<small>마진 ${sg(tm(t))}</small></td><td>${f(tn(t, '인터넷'))}</td><td>${f(tn(t, 'TV'))}</td><td>${f(tu(t))}</td><td class="sm">${f(tn(t, '인터넷') + tu(t))}</td></tr>`; });
-    const per = (a, n) => n ? sg(a / n) : '–', un = m.dirN || 0, all = w.dirN.inet + un;
-    const pr = `<tr class="ref"><td>자점 건당 마진<small>유선 = 인터넷 1건(가구)당, 괄호는 인터넷+TV 회선당</small></td><td colspan="2" class="mg${nc(r.wDir)}">${per(r.wDir, w.dirN.inet)} <small style="color:#8B95A1;font-weight:500">(${per(r.wDir, w.dirN.inet + w.dirN.tv)})</small></td><td class="${nc(r.uDir)}">${per(r.uDir, un)}</td><td class="sm${nc(r.wDir + r.uDir)}">${per(r.wDir + r.uDir, all)}<small style="display:block;font-size:11px;font-weight:500;color:#8B95A1">인터넷+유심</small></td></tr>`;
+    const C = cfgOf(S.ym), un = m.dirN || 0, ds = w.dirSets;
+    const st = d => d ? Object.entries(d).reduce((o, [mv, n]) => (o.n += n, o.m += (+mv) * n, o), { n: 0, m: 0 }) : { n: 0, m: 0 };
+    const cmpTxt = (act, exp) => { const dv = act - exp; return dv ? `<b style="color:${dv > 0 ? '#067647' : '#B42318'}">${dv > 0 ? '+' : '−'}${f(Math.abs(dv))}</b>` : '<b style="color:#067647">딱 맞음</b>'; };
+    let pr = '';
+    if (ds) {
+      const sg1 = st(ds.set['단독']), sb = st(ds.set['번들']), so = st(ds.set['기타']);
+      const line = (lbl, sm, o, base) => `<tr class="ref"><td>${lbl}<small>${sm}</small></td><td colspan="3" style="text-align:left;white-space:normal">${f(o.n)}세트 · 세트당 평균 ${o.n ? f(o.m / o.n) : '–'}원 · 기준 ${f(o.n)} × ${f(base)} = ${f(o.n * base)} → ${cmpTxt(o.m, o.n * base)}</td><td class="sm">${f(o.m)}</td></tr>`;
+      pr += line('자점 단독', '인터넷만', sg1, C.sSingle) + line('자점 번들', '인터넷+TV (추단 포함)', sb, C.sBundle);
+      // 기준과 어긋난 줄: 인터넷 = 단독 기준, TV = 번들−단독, 추단 = 0
+      const base = { '인터넷': C.sSingle, 'TV': C.sBundle - C.sSingle, '추단': 0 }, bk = [];
+      Object.entries(ds.row).forEach(([kd, dd]) => Object.entries(dd).forEach(([mv, n]) => { const dv = +mv - base[kd]; if (dv) bk.push([kd, dv, n]); }));
+      bk.sort((x, y) => y[2] - x[2]);
+      const tot = bk.reduce((t, [, dv, n]) => t + dv * n, 0) + (so.m || 0);
+      const det = bk.map(([kd, dv, n]) => `${kd} ${dv > 0 ? '+' : '−'}${dv % 10000 ? f(Math.abs(dv) / 1000) + '천' : f(Math.abs(dv) / 10000) + '만'} ${n}건`).join(' · ') + (so.n ? ` · 인터넷 없는 세트 ${so.n}개 ${sg(so.m)}` : '');
+      pr += `<tr class="ref"><td>기준과 차이<small>상부−전체 금액이 기준과 다른 줄</small></td><td colspan="3" style="text-align:left;white-space:normal;font-size:12.5px;font-weight:500;color:#6B7684">${det || '없음'}</td><td class="sm${nc(tot)}">${sg(tot)}</td></tr>`;
+    }
+    pr += `<tr class="ref"><td>자점 유심<small>건당 기준 ${f(C.sUsim)}</small></td><td colspan="3" style="text-align:left;white-space:normal">${f(un)}건 · 건당 평균 ${un ? f(r.uDir / un) : '–'}원 · 기준 ${f(un * C.sUsim)} → ${cmpTxt(r.uDir, un * C.sUsim)}</td><td class="sm">${f(r.uDir)}</td></tr>`;
     return h + mg + pr;
   }
   let saveT = 0;
