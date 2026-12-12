@@ -943,10 +943,6 @@ html.boot body>#vuLock{visibility:visible}
       <label>TV 스탠다드 이상<span class="iw"><input data-k="vStd" inputmode="numeric"><em>원</em></span></label>
       <label>TV All 이상<span class="iw"><input data-k="vAll" inputmode="numeric"><em>원</em></span></label>
       <label>UIT GR<span class="iw"><input data-k="gr" inputmode="numeric"><em>원</em></span></label>
-      <div class="gl">자점 기준 마진 <span style="font-weight:500;color:#8B95A1;font-size:12px">세트·건당 — 실제와 비교용</span></div>
-      <label>인터넷 단독<span class="iw"><input data-k="sSingle" inputmode="numeric"><em>원</em></span></label>
-      <label>인터넷+TV 번들<span class="iw"><input data-k="sBundle" inputmode="numeric"><em>원</em></span></label>
-      <label>유심<span class="iw"><input data-k="sUsim" inputmode="numeric"><em>원</em></span></label>
     </div>
   </section>
 </div></div>
@@ -2385,7 +2381,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   const SB = 'https://qpexfvwrlwkpjyihlnwz.supabase.co', KEY = 'sb_publishable_jHI1F0XBC9cYC1d43-MoBA_JFqLQdky';
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   const get = q => fetch(`${SB}/rest/v1/vu_shared?${q}`, { headers: H }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  const DEF = { fInet: 1161, fTv: 363, fUsim: 1856, months: 28, v500: 20000, vStd: 10000, vAll: 10000, gr: 45454, sSingle: 100000, sBundle: 150000, sUsim: 100000 };
+  const DEF = { fInet: 1161, fTv: 363, fUsim: 1856, months: 28, v500: 20000, vStd: 10000, vAll: 10000, gr: 45454 };
   const $ = id => document.getElementById(id), f = n => Math.round(n).toLocaleString('ko-KR');
   const sg = n => (Math.round(n) < 0 ? '−' : '') + f(Math.abs(n));
   const man = n => (n < 0 ? '−' : '') + f(Math.abs(n) / 1e4) + '만';
@@ -2471,23 +2467,12 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const tm = t => { const a = w.team[t] || { up: 0, all: 0 }, b = (m.team && m.team[t]) || { up: 0, all: 0 }; return (a.up - a.all) + (b.up - b.all); };
     let h = head + `<tr class="ref"><td>자점 실적</td><td>${f(w.dirN.inet)}</td><td>${f(w.dirN.tv)}</td><td>${f(m.dirN || 0)}</td><td class="sm">${f(w.dirN.inet + (m.dirN || 0))}</td></tr>`;
     T.forEach(t => { h += `<tr class="ref sub"><td style="padding-left:22px;font-weight:500">${sh(t)}<small>마진 ${sg(tm(t))}</small></td><td>${f(tn(t, '인터넷'))}</td><td>${f(tn(t, 'TV'))}</td><td>${f(tu(t))}</td><td class="sm">${f(tn(t, '인터넷') + tu(t))}</td></tr>`; });
-    const C = cfgOf(S.ym), un = m.dirN || 0, ds = w.dirSets;
+    const un = m.dirN || 0, ds = w.dirSets;
     const st = d => d ? Object.entries(d).reduce((o, [mv, n]) => (o.n += n, o.m += (+mv) * n, o), { n: 0, m: 0 }) : { n: 0, m: 0 };
-    const cmpTxt = (act, exp) => { const dv = act - exp; return dv ? `<b style="color:${dv > 0 ? '#067647' : '#B42318'}">${dv > 0 ? '+' : '−'}${f(Math.abs(dv))}</b>` : '<b style="color:#067647">딱 맞음</b>'; };
+    const avg = (lbl, sm, n, unit, m) => `<tr class="ref"><td>${lbl}<small>${sm}</small></td><td colspan="3" style="text-align:left;white-space:normal"><b style="font-size:15px;color:#191F28">평균 ${n ? f(m / n) : '–'}원</b> <span style="color:#8B95A1;font-weight:500">· ${f(n)}${unit}</span></td><td class="sm">${f(m)}</td></tr>`;
     let pr = '';
-    if (ds) {
-      const sg1 = st(ds.set['단독']), sb = st(ds.set['번들']), so = st(ds.set['기타']);
-      const line = (lbl, sm, o, base) => `<tr class="ref"><td>${lbl}<small>${sm}</small></td><td colspan="3" style="text-align:left;white-space:normal">${f(o.n)}세트 · 세트당 평균 ${o.n ? f(o.m / o.n) : '–'}원 · 기준 ${f(o.n)} × ${f(base)} = ${f(o.n * base)} → ${cmpTxt(o.m, o.n * base)}</td><td class="sm">${f(o.m)}</td></tr>`;
-      pr += line('자점 단독', '인터넷만', sg1, C.sSingle) + line('자점 번들', '인터넷+TV (추단 포함)', sb, C.sBundle);
-      // 기준과 어긋난 줄: 인터넷 = 단독 기준, TV = 번들−단독, 추단 = 0
-      const base = { '인터넷': C.sSingle, 'TV': C.sBundle - C.sSingle, '추단': 0 }, bk = [];
-      Object.entries(ds.row).forEach(([kd, dd]) => Object.entries(dd).forEach(([mv, n]) => { const dv = +mv - base[kd]; if (dv) bk.push([kd, dv, n]); }));
-      bk.sort((x, y) => y[2] - x[2]);
-      const tot = bk.reduce((t, [, dv, n]) => t + dv * n, 0) + (so.m || 0);
-      const det = bk.map(([kd, dv, n]) => `${kd} ${dv > 0 ? '+' : '−'}${dv % 10000 ? f(Math.abs(dv) / 1000) + '천' : f(Math.abs(dv) / 10000) + '만'} ${n}건`).join(' · ') + (so.n ? ` · 인터넷 없는 세트 ${so.n}개 ${sg(so.m)}` : '');
-      pr += `<tr class="ref"><td>기준과 차이<small>상부−전체 금액이 기준과 다른 줄</small></td><td colspan="3" style="text-align:left;white-space:normal;font-size:12.5px;font-weight:500;color:#6B7684">${det || '없음'}</td><td class="sm${nc(tot)}">${sg(tot)}</td></tr>`;
-    }
-    pr += `<tr class="ref"><td>자점 유심<small>건당 기준 ${f(C.sUsim)}</small></td><td colspan="3" style="text-align:left;white-space:normal">${f(un)}건 · 건당 평균 ${un ? f(r.uDir / un) : '–'}원 · 기준 ${f(un * C.sUsim)} → ${cmpTxt(r.uDir, un * C.sUsim)}</td><td class="sm">${f(r.uDir)}</td></tr>`;
+    if (ds) { const s1 = st(ds.set['단독']), sb = st(ds.set['번들']); pr += avg('자점 단독', '인터넷만 · 세트당', s1.n, '세트', s1.m) + avg('자점 번들', '인터넷+TV · 세트당', sb.n, '세트', sb.m); }
+    pr += avg('자점 유심', '건당', un, '건', r.uDir);
     return h + mg + pr;
   }
   let saveT = 0;
