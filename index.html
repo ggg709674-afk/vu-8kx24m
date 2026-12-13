@@ -1037,6 +1037,12 @@ document.querySelectorAll('.dragc').forEach(el=>{
   el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
 });
 drawDaily(9);
+// 좁은 창(휴대폰 폭)으로 열었다가 넓히면 휴대폰용으로 그린 차트가 그대로 커지던 문제 — 폭이 640px 경계를 넘으면 맞는 크기로 다시 그림(2026-12-13)
+matchMedia('(max-width:640px)').addEventListener('change',e=>{
+  WIN=e.matches?10:14;
+  document.querySelectorAll('.dragc').forEach(el=>{ if(el.dataset.w==='800'||el.dataset.w==='440') el.dataset.w=e.matches?'440':'800'; });
+  drawDaily(dUpto);
+});
 function openDailyModal(){
   const rc=BASIS==='rc', u=VIEW==='uit', m=document.getElementById('vmDaily'), v=series(VIEW).slice(0,dUpto), sum=v.reduce((a,b)=>a+b,0);
   document.getElementById('vmTitle').textContent=(u?'일자별 유심 ':'일자별 ')+(rc?'접수':'개통');
