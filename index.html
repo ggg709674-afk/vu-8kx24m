@@ -1117,8 +1117,8 @@ document.getElementById('vmDaily').addEventListener('click',e=>{ if(e.target.id=
   const total = () => cnt.wire + cnt.usim + (cnt.mode === 'rc' ? 0 : cnt.dev);
   const render = () => {
     if (live) {   // 머리줄 숫자 = 지금 목록에 들어와 있는 줄 기준(줄이 흘러 들어올 때 같이 +1)
-      if (curMode === 'rc') Object.assign(cnt, { mode: 'rc', wire: feed.reduce((a, x) => a + (x.ni || 0), 0), usim: feed.filter(x => x.k === 'usim' && !x.c).length, cx: feed.filter(x => x.c).length });
-      else Object.assign(cnt, { mode: 'open', wire: window.LV ? window.LV.tOpen.W : feed.filter(x => x.k === 'wire').length, usim: feed.filter(x => x.k === 'usim').length, dev: feed.filter(x => x.k === 'dev').length });
+      if (curMode === 'rc') Object.assign(cnt, { mode: 'rc', wire: feed.reduce((a, x) => a + (x.k === 'wire' && !x.c ? x.ni || 1 : 0), 0), usim: feed.filter(x => x.k === 'usim' && !x.c).length, cx: feed.filter(x => x.c).length });
+      else Object.assign(cnt, { mode: 'open', wire: window.LV ? window.LV.setT.open : feed.filter(x => x.k === 'wire').length, usim: feed.filter(x => x.k === 'usim').length, dev: feed.filter(x => x.k === 'dev').length });
     }
     // 유선 화면 = 인터넷 줄만, UIT 화면 = 유심 줄만, 기기는 전체 보기(모달)에서 (사용자 2026-12-10)
     const rcw = cnt.mode === 'rc' ? '접수' : '개통';
@@ -1775,16 +1775,18 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const add = (o, r) => { const n = String(r['요금제상품명'] || ''), c = cls(n); if (c === 'W') o.i[spd(n)]++; else if (c === 'T') o.t[tvk(n)]++; return c; };
     // 개통 기준 = 개통 파일의 개통 / 접수 기준 = 접수 파일의 접수+개통
     const op = z(), rc = z(), wait = z(), cnt = { W: { cancel: 0, end: 0, all: 0, rOpen: 0 }, T: { cancel: 0, end: 0, all: 0, rOpen: 0 } };
-    const rcK = { W: {}, T: {} }, dOpen = Array(dim).fill(0), dRc = Array(dim).fill(0), tOpen = { W: 0, T: 0 }, tRc = { W: 0, T: 0 }, tRcOpen = { W: 0, T: 0 }, sO = {}, sR = {}, mO = new Set(), mR = new Set();
+    const rcK = { W: {}, T: {} }, dOpen = Array(dim).fill(0), dRc = Array(dim).fill(0), tOpen = { W: 0, T: 0 }, tRc = { W: 0, T: 0 }, tRcOpen = { W: 0, T: 0 }, sO = {}, sR = {}, mO = new Map(), mR = new Map();
+    // 세트 = 번들(인터넷+TV)도 1, 단품도 1. 한 고객이 인터넷 2대면 2세트, TV만 있으면 1 (사용자 2026-12-14, 전에는 고객 수)
+    const put = (m, cu, c) => m.set(cu, (m.get(cu) || 0) + (c === 'W' ? 1 : 0)), sets = m => { let n = 0; if (m) m.forEach(w => n += Math.max(1, w)); return n; };
     (main.rows || []).forEach(r => { if (r['진행상태'] !== '개통') return; const c = add(op, r); if (!c) return;
-      const g = r['서비스가입일자'], cu = r['고객번호'] || r['서비스관리번호']; if (ymOf(g) === ym) { (sO[g] = sO[g] || new Set()).add(cu); mO.add(cu); } if (g === today) tOpen[c]++; });
+      const g = r['서비스가입일자'], cu = r['고객번호'] || r['서비스관리번호']; if (ymOf(g) === ym) { put(sO[g] = sO[g] || new Map(), cu, c); put(mO, cu, c); } if (g === today) tOpen[c]++; });
     (main.rows2 || []).forEach(r => { const st = r['진행상태'], c = cls(r['요금제상품명']); if (!c) return; cnt[c].all++;
       if (st === '접수취소') { cnt[c].cancel++; return; } if (st === '해지') { cnt[c].end++; return; }
       if (st === '접수') add(wait, r); else if (st === '개통') { cnt[c].rOpen++; if (r['서비스가입일자'] === today) tRcOpen[c]++; }
-      if (st === '접수' || st === '개통') { add(rc, r); const q = r['서비스청약일자'], cu = r['고객번호'] || r['서비스관리번호']; if (ymOf(q) === ym) { (sR[q] = sR[q] || new Set()).add(cu); mR.add(cu); } if (q === today) tRc[c]++; if (ymOf(q) === ym) rcK[c][q] = (rcK[c][q] || 0) + 1; } });
-    // 일자별·오늘·이번 달 = 세트(고객) 수 — 같은 고객의 인터넷+TV는 1세트 (사용자 2026-12-09)
-    Object.entries(sO).forEach(([d, v]) => { dOpen[day(d) - 1] = v.size; }); Object.entries(sR).forEach(([d, v]) => { dRc[day(d) - 1] = v.size; });
-    const setT = { open: (sO[today] || new Set()).size, rc: (sR[today] || new Set()).size, mOpen: mO.size, mRc: mR.size };
+      if (st === '접수' || st === '개통') { add(rc, r); const q = r['서비스청약일자'], cu = r['고객번호'] || r['서비스관리번호']; if (ymOf(q) === ym) { put(sR[q] = sR[q] || new Map(), cu, c); put(mR, cu, c); } if (q === today) tRc[c]++; if (ymOf(q) === ym) rcK[c][q] = (rcK[c][q] || 0) + 1; } });
+    // 일자별·오늘·이번 달 = 세트(고객) 수 — 인터넷+TV는 1세트
+    Object.entries(sO).forEach(([d, v]) => { dOpen[day(d) - 1] = sets(v); }); Object.entries(sR).forEach(([d, v]) => { dRc[day(d) - 1] = sets(v); });
+    const setT = { open: sets(sO[today]), rc: sets(sR[today]), mOpen: sets(mO), mRc: sets(mR) };
     const S = a => a[0] + a[1] + a[2];
     const rate = (o) => ({ w: S(o.i) ? (o.i[1] + o.i[2]) / S(o.i) * 100 : 0, t1: S(o.t) ? (o.t[1] + o.t[2]) / S(o.t) * 100 : 0, t2: S(o.t) ? o.t[2] / S(o.t) * 100 : 0 });
     const ro = rate(op), rr = rate(rc);
@@ -1828,7 +1830,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const tv = x => [...String(x.p || '').matchAll(/(?:스탠다드|ALL|이코노미)(?:×(\d+))?/g)].reduce((n, m) => n + (+m[1] || 1), 0);
     L.tkRc = { set: L.setT.rc, W: L.tRc.W, T: L.tRc.T };
     L.tRc = { W: a.reduce((n, x) => n + (x.ni || 0), 0), T: a.reduce((n, x) => n + tv(x), 0) };
-    L.setT.rc = a.length; L.dRc[L.D - 1] = a.length;
+    L.setT.rc = a.reduce((n, x) => n + (x.ni || 1), 0); L.dRc[L.D - 1] = L.setT.rc;
   }
   function apply(L, soft) {   // soft = 보류분 풀기(날짜 슬라이더는 건드리지 않음)
     rcToday(L); LV = L; window.LV = L;
@@ -1846,7 +1848,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     document.querySelectorAll('.lvT').forEach(x => x.textContent = `${L.M}월 ${L.D}일 ${w}요일 · ${pad(L.sv.getHours())}:${pad(L.sv.getMinutes())} 기준`);
     if (!soft) { const sl = document.querySelector('.sw input[type=range]'); if (sl) { sl.max = L.dim; sl.value = L.D; }
     dUpto = L.D; }
-    Object.assign(FEED_CNT, { wire: L.tOpen.W, usim: L.uit.today, dev: L.dev ?? 0 });
+    Object.assign(FEED_CNT, { wire: L.setT.open, usim: L.uit.today, dev: L.dev ?? 0 });
     rerender();
   }
 
@@ -1996,7 +1998,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   let FEED_DATA = null;
   function feedApply() { if (!FEED_DATA) return; const rc = BASIS === 'rc' && FEED_DATA.rcpt;
     const its = rc ? FEED_DATA.rcpt : FEED_DATA.open;
-    if (rc) Object.assign(FEED_CNT, { mode: 'rc', wire: its.reduce((a, x) => a + (x.ni || 0), 0), usim: its.filter(x => x.k === 'usim' && !x.c).length, cx: its.filter(x => x.c).length });
+    if (rc) Object.assign(FEED_CNT, { mode: 'rc', wire: its.reduce((a, x) => a + (x.k === 'wire' && !x.c ? x.ni || 1 : 0), 0), usim: its.filter(x => x.k === 'usim' && !x.c).length, cx: its.filter(x => x.c).length });
     else Object.assign(FEED_CNT, { mode: 'open', wire: FEED_DATA.wOpen, usim: its.filter(x => x.k === 'usim').length, dev: its.filter(x => x.k === 'dev').length });
     window.feedLive(its, rc ? 'rc' : 'open');
     if (HB.main) apply(hbView(), true); }   // 오늘 접수(워크라인) 다시 맞춤
@@ -2017,7 +2019,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       apply(hbView());
       if (fd && Array.isArray(fd.items) && window.feedLive) {
         const ok = fd.date === today;
-        FEED_DATA = { date: fd.date, open: ok ? fd.items : [], rcpt: ok && Array.isArray(fd.rcpt) ? fd.rcpt : null, wOpen: LV.tOpen.W };
+        FEED_DATA = { date: fd.date, open: ok ? fd.items : [], rcpt: ok && Array.isArray(fd.rcpt) ? fd.rcpt : null, wOpen: LV.setT.open };
         feedApply();
         if (!window.__feedQ || !window.__feedQ()) hbAll();   // 흘려 보낼 줄이 없으면 보류분 바로 반영
       } else document.querySelectorAll('.fh .ex').forEach(x => x.textContent = '예시');
