@@ -1237,13 +1237,16 @@ const DG2 = [
   { n:'TV ALL 이상', r:'건당 1만', cur:26.0, goal:30, rc:34.2, fc:30.6, st:'4.0%p 부족', foot:'96 / 369건 · 하루 2건씩 필요', footRc:'143 / 419건 · 3.9%p 여유' },
 ];
 const ring3 = (pct, color, label, lc) => { const S=88, sw=10, r=(S-sw)/2, c=2*Math.PI*r, l=Math.min(pct,100)/100*c;
-  return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="목표 대비 ${Math.round(pct)}%"><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="#F2F4F6" stroke-width="${sw}"/><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${l} ${c}" transform="rotate(-90 ${S/2} ${S/2})"/><text x="${S/2}" y="${S/2+6}" text-anchor="middle" font-size="${label.length>4?15:17}" font-weight="800" fill="${lc}" letter-spacing="-.3">${label}</text></svg>`; };
-const dgX = g => { const o=BASIS==='rc'?g.open:g.rc; return `<div class="dg-x"><span class="${o<g.goal?'lo':''}">${BASIS==='rc'?'개통으로 보면':'접수로 보면'}<b>${o.toFixed(1)}%</b></span><span class="${g.fc<g.goal?'lo':''}">월말 예상<b>${g.fc.toFixed(1)}%</b></span></div>`; };
+  return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="목표 대비 ${Math.round(pct)}%"><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="#F2F4F6" stroke-width="${sw}"/><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${l} ${c}" transform="rotate(-90 ${S/2} ${S/2})"/><text x="${S/2}" y="${S/2+6}" text-anchor="middle" font-size="${label.length>6?13:label.length>4?15:17}" font-weight="800" fill="${lc}" letter-spacing="-.3">${label}</text></svg>`; };
+// 목표 ±1%p 안이면 소수 둘째 자리까지(내림) — 84.96%가 85.0%로 보이지 않게 (2026-12-14)
+function pT(v, goal) { return goal != null && Math.abs(v - goal) < 1 ? (Math.floor(v * 100 + 1e-6) / 100).toFixed(2) : v.toFixed(1); }
+function gapT(v, goal) { const d = goal - v; return d < 1 ? (Math.ceil(d * 100 - 1e-6) / 100).toFixed(2) : d.toFixed(1); }
+const dgX = g => { const o=BASIS==='rc'?g.open:g.rc; return `<div class="dg-x"><span class="${o<g.goal?'lo':''}">${BASIS==='rc'?'개통으로 보면':'접수로 보면'}<b>${pT(o,g.goal)}%</b></span><span class="${g.fc<g.goal?'lo':''}">월말 예상<b>${pT(g.fc,g.goal)}%</b></span></div>`; };
 function renderGoals(){ document.getElementById('dGoals').innerHTML = DG2.map(g0 => { const g = BASIS==='rc' ? {...g0, cur:g0.rc, open:g0.cur, foot:g0.footRc} : g0; const y = g.cur >= g.goal, gp = Math.min(g.cur/g.goal*100,100);
-  const a3 = `<div class="dcard dg dg3 a3v"><div class="r3">${ring3(gp, y?'#3182F6':'#8B95A1', y?'달성 중':'-'+(g.goal-g.cur).toFixed(1)+'%p', y?'#3182F6':'#191F28')}<div class="tx"><div class="n">${g.n}<small>${g.r}</small></div>
-  <div class="bgv"><b class="${y?'y':''}">${g.cur.toFixed(1)}%</b><span class="gl"><em>목표</em>${g.goal}%</span></div><div class="f">${g.foot}</div></div></div>${dgX(g)}</div>`;
+  const a3 = `<div class="dcard dg dg3 a3v"><div class="r3">${ring3(gp, y?'#3182F6':'#8B95A1', y?'달성 중':'-'+gapT(g.cur,g.goal)+'%p', y?'#3182F6':'#191F28')}<div class="tx"><div class="n">${g.n}<small>${g.r}</small></div>
+  <div class="bgv"><b class="${y?'y':''}">${pT(g.cur,g.goal)}%</b><span class="gl"><em>목표</em>${g.goal}%</span></div><div class="f">${g.foot}</div></div></div>${dgX(g)}</div>`;
   return a3 + `<div class="dcard dg a2v"><div class="dg-t">${g.n}<span style="font-weight:500;color:#8B95A1;font-size:12.5px">${g.r}</span><span class="st ${y?'y':''}">${g.st}</span></div>
-  <div class="dg-v"><b class="${y?'y':''}">${g.cur.toFixed(1)}%</b><span class="gl"><em>목표</em>${g.goal}%</span></div>
+  <div class="dg-v"><b class="${y?'y':''}">${pT(g.cur,g.goal)}%</b><span class="gl"><em>목표</em>${g.goal}%</span></div>
   <div class="dg-tr"><i style="width:${Math.min(g.cur/g.goal*100,100).toFixed(1)}%;background:${y?'#3182F6':'#8B95A1'}"></i></div>
   <div class="dg-f">${g.foot}</div>
   ${dgX(g)}</div>`; }).join('');
@@ -1338,7 +1341,7 @@ const SHOP_COLS=[['판매처',''],['인터넷',''],['500M 이상','85%'],['TV','
 function sortShop(c){ SHOP_SORT = SHOP_SORT.c===c ? {c, d:-SHOP_SORT.d} : {c, d:c===0?1:-1}; renderShops(); }
 function renderShops(){
   const rc=BASIS==='rc', k=rc?454/374:1, dr=rc?-9.6:0;   // 접수 기준은 예시로 건수↑ 500M 비율↓
-  const pc=(v,goal)=>v==null?'<span class="lo">-</span>':`<span class="${v>=goal?'ok':'lo'}">${v.toFixed(1)}%</span>`;
+  const pc=(v,goal)=>v==null?'<span class="lo">-</span>':`<span class="${v>=goal?'ok':'lo'}">${pT(v,goal)}%</span>`;
   let rows=window.SHOP_LIVE ? SHOP_LIVE[rc?'rcpt':'open'].map(r=>r.slice()) : SHOP_ROWS.map(r=>[r[0],Math.round(r[1]*k),Math.min(99.9,Math.max(0,r[2]+dr)),Math.round(r[3]*k),r[4],r[5]]);
   const CX=rc&&!!window.SHOP_LIVE;   // 접수 기준(실데이터)만: 워크라인 취소 칸
   const tot=rows.reduce((a,r)=>[a[0]+r[1],a[1]+r[1]*(r[2]||0),a[2]+r[3],a[3]+r[3]*(r[4]||0),a[4]+r[3]*(r[5]||0),a[5]+(r[6]||0)],[0,0,0,0,0,0]);
@@ -1356,9 +1359,9 @@ function renderShops(){
   const gh=`<span class="h l gh"></span><span class="h gh" style="grid-column:span 2">인터넷</span><span class="h gh sp" style="grid-column:span 3">IPTV</span>${CX?'<span class="h gh"></span>':''}`;
   const hd=gh+COLS.map((x,i)=>`<span class="h hs ${i===0?'l':''} ${x[1]?'hk':''} ${i===3?'sp':''} srt ${SHOP_SORT.c===i?'on':''}" onclick="sortShop(${i})">${i===1||i===3?'건수':x[0]}${x[1]?` <em>${x[1]}</em>`:''}${arrow(i)}</span>`).join('');
   // 휴대폰: 판매처 · 인터넷(500M%) · TV(스탠다드%) · ALL% 4칸 — 비율은 숫자 밑에 작게, 취소는 이름 밑에
-  const mp=(v,goal)=>v==null?`<small class="lo">-</small>`:`<small class="${v>=goal?'ok':'lo'}">${v.toFixed(1)}%</small>`;   // 무엇의 비율인지는 머리글에
+  const mp=(v,goal)=>v==null?`<small class="lo">-</small>`:`<small class="${v>=goal?'ok':'lo'}">${pT(v,goal)}%</small>`;   // 무엇의 비율인지는 머리글에
   const mh=`<span class="h l gh"></span><span class="h gh">인터넷</span><span class="h gh sp" style="grid-column:span 2">IPTV</span>`+[[0,'판매처',''],[1,'건수','500M↑ '+G_.w+'%'],[3,'건수','스탠↑ '+G_.t1+'%'],[5,'ALL↑',G_.t2+'%']].map(([i,a,b],j)=>`<span class="h hs ${j===0?'l':''} ${j===2?'sp':''} srt ${SHOP_SORT.c===i?'on':''}" onclick="sortShop(${i})"><span class="hn">${a}${arrow(i)}</span>${b?`<em>${b}</em>`:''}</span>`).join('');
-  const mrow=(r,g)=>`<span class="l${g}"${r[0].startsWith('그 외')?'':` data-v="${r[0]==='합계'?'*':esc(r[0])}"`}>${esc(r[0])}${CX&&r[6]?`<small class="mx">취소 ${fmt(r[6])}</small>`:''}</span><span class="c2${g}"><b>${fmt(r[1])}</b>${mp(r[2],G_.w)}</span><span class="c2 sp${g}"><b>${fmt(r[3])}</b>${mp(r[4],G_.t1)}</span><span class="c2${g}">${r[5]==null?'<b class="lo">-</b>':`<b class="${r[5]>=G_.t2?'ok':'lo'}">${r[5].toFixed(1)}%</b>`}</span>`;
+  const mrow=(r,g)=>`<span class="l${g}"${r[0].startsWith('그 외')?'':` data-v="${r[0]==='합계'?'*':esc(r[0])}"`}>${esc(r[0])}${CX&&r[6]?`<small class="mx">취소 ${fmt(r[6])}</small>`:''}</span><span class="c2${g}"><b>${fmt(r[1])}</b>${mp(r[2],G_.w)}</span><span class="c2 sp${g}"><b>${fmt(r[3])}</b>${mp(r[4],G_.t1)}</span><span class="c2${g}">${r[5]==null?'<b class="lo">-</b>':`<b class="${r[5]>=G_.t2?'ok':'lo'}">${pT(r[5],G_.t2)}%</b>`}</span>`;
   const lbl=['판매처 이름','인터넷 많은','500M 비율 높은','TV 많은','스탠다드 비율 높은','ALL 비율 높은','취소 많은'][c];
   const ord = c===0 ? (d>0?'판매처 이름 순':'판매처 이름 역순') : (d<0 ? lbl+' 순' : lbl.replace('많은','적은').replace('높은','낮은')+' 순');
   document.getElementById('dShop').innerHTML=`<div class="dp-h"><h2>판매처별</h2><button class="xbtn fx slx" onclick="openShopList()" title="판매처 실적추이" aria-label="판매처 실적추이 한눈에 보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></button><span class="m">${rc?'접수':'개통'} 기준 · ${ord} · ${window.SHOP_LIVE?(SHOP_ALL?`전체 ${all}곳`:`상위 ${Math.min(10,all)}곳`):'상위 8곳'}</span>${window.SHOP_LIVE&&all>10?`<button class="xbtn" style="width:auto;padding:0 12px;font-size:12.5px;font-weight:650;margin-left:auto" onclick="SHOP_ALL=!SHOP_ALL;renderShops()">${SHOP_ALL?'접기':'전체 보기'}</button>`:''}</div>
@@ -1668,9 +1671,9 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   const un = rc ? (U.rcN ?? 0) : U.n, net = rc ? U.netRc : U.netOpen, ur = net ? un / net * 100 : 0, ufc = fcUit(L, rc);
   const nx = un < 100 ? 100 : un < UIT_GOAL_N ? UIT_GOAL_N : null;
   const G = [
-    { n: '초고속 500M 이상', go: 'vu', cur: R.w, goal: L.G.유선, pct: 1, foot: L.foot(src.i[1] + src.i[2], S(src.i), L.G.유선), fc: rc ? null : L.fc.w },
-    { n: 'TV 스탠다드 이상', go: 'vu', cur: R.t1, goal: L.G.tv1, pct: 1, foot: L.foot(src.t[1] + src.t[2], S(src.t), L.G.tv1), fc: rc ? null : L.fc.t1 },
-    { n: 'TV ALL 이상', go: 'vu', cur: R.t2, goal: L.G.tv2, pct: 1, foot: L.foot(src.t[2], S(src.t), L.G.tv2), fc: rc ? null : L.fc.t2 },
+    { n: '초고속 500M 이상', go: 'vu', cur: R.w, goal: L.G.유선, pct: 1, foot: L.foot(src.i[1] + src.i[2], S(src.i), L.G.유선, src.unk.W), fc: rc ? null : L.fc.w },
+    { n: 'TV 스탠다드 이상', go: 'vu', cur: R.t1, goal: L.G.tv1, pct: 1, foot: L.foot(src.t[1] + src.t[2], S(src.t), L.G.tv1, src.unk.T), fc: rc ? null : L.fc.t1 },
+    { n: 'TV ALL 이상', go: 'vu', cur: R.t2, goal: L.G.tv2, pct: 1, foot: L.foot(src.t[2], S(src.t), L.G.tv2, src.unk.T), fc: rc ? null : L.fc.t2 },
     { n: rc ? 'UIT 유심 접수' : 'UIT 유심 개통', go: 'uit', cur: un, goal: UIT_GOAL_N, pct: 0, foot: rc ? '워크라인 유효접수' : `취소·해지 ${U.cancel}건 제외`, fc: null, fcT: (nx && nx < UIT_GOAL_N ? `100건까지 ${nx - un}건 · ` : '') + `월말 예상 ${fmt(ufc)}건` },
     { n: 'UIT 비중', go: 'uit', cur: ur, goal: UIT_GOAL_R, pct: 1, foot: `유심 ${fmt(un)} / 인터넷 ${fmt(net)}건` + (ur < UIT_GOAL_R ? ` · ${Math.ceil(net * UIT_GOAL_R / 100 - un)}건 더 필요` : '') },
   ];
@@ -1679,11 +1682,11 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   const near = G.filter(g => g.cur < g.goal).sort((a, c) => (a.goal - a.cur) / a.goal - (c.goal - c.cur) / c.goal)[0];
   document.getElementById('sSb').innerHTML = near ? `가장 가까운 목표는 <b style="color:#191F28">${near.n}</b> · ${near.foot}` : '이번 달 목표를 모두 채우고 있어요';
   const tile = g => { const y = g.cur >= g.goal, gp = Math.min(g.cur / g.goal * 100, 100);
-    const val = g.pct ? g.cur.toFixed(1) + '%' : fmt(g.cur) + '건', gl = g.pct ? g.goal + '%' : g.goal + '건';
-    const st = y ? '달성' : (g.pct ? '-' + (g.goal - g.cur).toFixed(1) + '%p' : '-' + (g.goal - g.cur) + '건');
+    const val = g.pct ? pT(g.cur, g.goal) + '%' : fmt(g.cur) + '건', gl = g.pct ? g.goal + '%' : g.goal + '건';
+    const st = y ? '달성' : (g.pct ? '-' + gapT(g.cur, g.goal) + '%p' : '-' + (g.goal - g.cur) + '건');
     return `<button class="sg" data-go="${g.go}" type="button"><div class="sg-n"><span>${g.n}</span><span class="st ${y ? 'y' : ''}">${st}</span></div>
       <div class="sg-v"><b class="${y ? 'y' : ''}">${val}</b><span>목표 ${gl}</span></div><div class="sg-tr"><i class="${y ? 'y' : ''}" style="width:${gp.toFixed(1)}%"></i></div>
-      <div class="sg-f">${g.foot}</div>${g.fc != null ? `<div class="sg-f2">월말 예상 ${g.fc.toFixed(1)}%</div>` : g.fcT ? `<div class="sg-f2">${g.fcT}</div>` : ''}</button>`; };
+      <div class="sg-f">${g.foot}</div>${g.fc != null ? `<div class="sg-f2">월말 예상 ${pT(g.fc, g.goal)}%</div>` : g.fcT ? `<div class="sg-f2">${g.fcT}</div>` : ''}</button>`; };
   document.getElementById('sGoals').innerHTML = `<div class="sgg w"><div class="sgl">유선<span>인터넷 · TV</span></div><div class="sgi">${G.filter(g => g.go === 'vu').map(tile).join('')}</div></div><div class="sgg u"><div class="sgl">UIT<span>유심</span></div><div class="sgi">${G.filter(g => g.go === 'uit').map(tile).join('')}</div></div>`;
   // 숫자 한눈에
   const sI = slStat('*', 'i', b), sU = slStat('*', 'u', b);
@@ -1768,9 +1771,9 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
   const get = q => fetch(`${SB}/rest/v1/vu_shared?${q}`, { headers: H, signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const pad = n => String(n).padStart(2, '0');
-  const cls = n => { if (!n) return null; n = String(n); if (/전화|VoIP|070/i.test(n)) return null; if (/인터넷|광랜|기가/.test(n)) return 'W'; if (/스탠다드|이코노미|[Aa]ll|넷플릭스/i.test(n)) return 'T'; return null; };
+  const cls = n => { if (!n) return null; n = String(n); if (/전화|VoIP|070/i.test(n)) return null; if (/인터넷|광랜|기가/.test(n)) return 'W'; if (/스탠다드|이코노미|all|넷플릭스|맥스|max/i.test(n)) return 'T'; return null; };
   const spd = n => n.includes('기가라이트') ? 1 : n.includes('광랜') ? 0 : n.includes('기가') ? 2 : 1;   // [광랜, 500M, 1G]
-  const tvk = n => /all|맥스/i.test(n) ? 2 : n.includes('스탠다드') ? 1 : 0;                              // [이코노미 등, 스탠다드, ALL]
+  const tvk = n => /all|맥스|max/i.test(n) ? 2 : n.includes('스탠다드') ? 1 : 0;                              // [이코노미 등, 스탠다드, ALL]
   const day = s => s ? +String(s).slice(8, 10) : 0;
   const ymOf = s => s ? String(s).slice(0, 7) : '';
   const OPEN_RATE = 0.88;   // 대기 접수가 개통되는 평소 비율(월말 예상용)
@@ -1781,8 +1784,11 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const Y = sv.getFullYear(), M = sv.getMonth() + 1, D = sv.getDate(), ym = `${Y}-${pad(M)}`, today = `${ym}-${pad(D)}`;
     const dim = new Date(Y, M, 0).getDate();
     const G = Object.assign({ 유선: 85, tv1: 90, tv2: 30 }, goals || {});
-    const z = () => ({ i: [0, 0, 0], t: [0, 0, 0] });
-    const add = (o, r) => { const n = String(r['요금제상품명'] || ''), c = cls(n); if (c === 'W') o.i[spd(n)]++; else if (c === 'T') o.t[tvk(n)]++; return c; };
+    const z = () => ({ i: [0, 0, 0], t: [0, 0, 0], unk: { W: 0, T: 0 } });
+    const add = (o, r) => { const n = String(r['요금제상품명'] || ''), c = cls(n); g = r['서비스상세구분명'];
+      if (c === 'W') { o.i[spd(n)]++; if (!/기가|광랜/.test(n)) o.unk.W++; } else if (c === 'T') { o.t[tvk(n)]++; if (!/all|맥스|max|스탠다드|이코노미/i.test(n)) o.unk.T++; }
+      else if (g === '인터넷') o.unk.W++; else if (g === 'BTV') o.unk.T++;
+      return c; };   // unk = 이름으로 등급을 못 정한 상품 → 카드에 '확인 필요'로 표시(조용히 빠지지 않게, 2026-12-14)
     // 개통 기준 = 개통 파일의 개통 / 접수 기준 = 접수 파일의 접수+개통
     const op = z(), rc = z(), wait = z(), cnt = { W: { cancel: 0, end: 0, all: 0, rOpen: 0 }, T: { cancel: 0, end: 0, all: 0, rOpen: 0 } };
     const rcK = { W: {}, T: {} }, dOpen = Array(dim).fill(0), dRc = Array(dim).fill(0), tOpen = { W: 0, T: 0 }, tRc = { W: 0, T: 0 }, tRcOpen = { W: 0, T: 0 }, sO = {}, sR = {}, mO = new Map(), mR = new Map();
@@ -1790,7 +1796,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const put = (m, cu, c) => m.set(cu, (m.get(cu) || 0) + (c === 'W' ? 1 : 0)), sets = m => { let n = 0; if (m) m.forEach(w => n += Math.max(1, w)); return n; };
     (main.rows || []).forEach(r => { if (r['진행상태'] !== '개통') return; const c = add(op, r); if (!c) return;
       const g = r['서비스가입일자'], cu = r['고객번호'] || r['서비스관리번호']; if (ymOf(g) === ym) { put(sO[g] = sO[g] || new Map(), cu, c); put(mO, cu, c); } if (g === today) tOpen[c]++; });
-    (main.rows2 || []).forEach(r => { const st = r['진행상태'], c = cls(r['요금제상품명']); if (!c) return; cnt[c].all++;
+    (main.rows2 || []).forEach(r => { const st = r['진행상태'], c = cls(r['요금제상품명']); if (!c) { if (st === '접수' || st === '개통') add(rc, r); return; } cnt[c].all++;
       if (st === '접수취소') { cnt[c].cancel++; return; } if (st === '해지') { cnt[c].end++; return; }
       if (st === '접수') add(wait, r); else if (st === '개통') { cnt[c].rOpen++; if (r['서비스가입일자'] === today) tRcOpen[c]++; }
       if (st === '접수' || st === '개통') { add(rc, r); const q = r['서비스청약일자'], cu = r['고객번호'] || r['서비스관리번호']; if (ymOf(q) === ym) { put(sR[q] = sR[q] || new Map(), cu, c); put(mR, cu, c); } if (q === today) tRc[c]++; if (ymOf(q) === ym) rcK[c][q] = (rcK[c][q] || 0) + 1; } });
@@ -1798,13 +1804,14 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     Object.entries(sO).forEach(([d, v]) => { dOpen[day(d) - 1] = sets(v); }); Object.entries(sR).forEach(([d, v]) => { dRc[day(d) - 1] = sets(v); });
     const setT = { open: sets(sO[today]), rc: sets(sR[today]), mOpen: sets(mO), mRc: sets(mR) };
     const S = a => a[0] + a[1] + a[2];
-    const rate = (o) => ({ w: S(o.i) ? (o.i[1] + o.i[2]) / S(o.i) * 100 : 0, t1: S(o.t) ? (o.t[1] + o.t[2]) / S(o.t) * 100 : 0, t2: S(o.t) ? o.t[2] / S(o.t) * 100 : 0 });
+    const rate = (o) => ({ w: S(o.i) ? (o.i[1] + o.i[2]) * 100 / S(o.i) : 0, t1: S(o.t) ? (o.t[1] + o.t[2]) * 100 / S(o.t) : 0, t2: S(o.t) ? o.t[2] * 100 / S(o.t) : 0 });
     const ro = rate(op), rr = rate(rc);
     const fcOf = (hi, tot, whi, wtot) => (hi + whi * OPEN_RATE) / Math.max(1, tot + wtot * OPEN_RATE) * 100;
     const fc = { w: fcOf(op.i[1] + op.i[2], S(op.i), wait.i[1] + wait.i[2], S(wait.i)), t1: fcOf(op.t[1] + op.t[2], S(op.t), wait.t[1] + wait.t[2], S(wait.t)), t2: fcOf(op.t[2], S(op.t), wait.t[2], S(wait.t)) };
-    const foot = (hi, tot, goal) => { const g = goal / 100; if (!tot) return '자료 없음';
-      if (hi / tot >= g) { const x = Math.floor(hi / g - tot); return `${fmt(hi)} / ${fmt(tot)}건 · ${x}건 여유`; }
-      return `${fmt(hi)} / ${fmt(tot)}건 · ${Math.ceil((g * tot - hi) / (1 - g))}건 더 필요`; };
+    // 목표선 근처 1건도 틀리지 않게 정수로 계산 (2026-12-14)
+    const foot = (hi, tot, goal, unk) => { if (!tot) return '자료 없음'; const d = Math.round(hi * 100 - goal * tot), w = unk ? ` · 확인 필요 상품 ${unk}건` : '';
+      if (d >= 0) return `${fmt(hi)} / ${fmt(tot)}건 · ${Math.floor(d / goal)}건 여유${w}`;
+      return `${fmt(hi)} / ${fmt(tot)}건 · ${Math.ceil(-d / (100 - goal))}건 더 필요${w}`; };
     // 판매처별(워크라인 업체별) — [이름, 인터넷계, 500M↑%, TV계, 스탠다드↑%, ALL%]
     const shop = src => Object.entries(src || {}).map(([v, c]) => { const i = c.i || [0, 0, 0], t = c.t || [0, 0, 0], si = S(i), st = S(t);
       const x = c.x || {};
@@ -1849,9 +1856,9 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const fill = (arr, src) => { arr.length = 0; src.forEach(v => arr.push(v)); };
     fill(DAILY_ALL, L.dOpen); fill(RC_ALL, L.dRc); fill(UIT_OPEN, L.uit.daily); fill(UIT_RC, L.uit.rcDaily || L.uit.daily);   // 일자별 접수 자료가 아직 없으면(워커 갱신 전) 개통으로 표시
     const S = L.S, op = L.op, rc = L.rc;
-    DG2[0] = Object.assign(DG2[0], { goal: G_.w, cur: L.ro.w, rc: L.rr.w, fc: L.fc.w, foot: L.foot(op.i[1] + op.i[2], S(op.i), G_.w), footRc: L.foot(rc.i[1] + rc.i[2], S(rc.i), G_.w) });
-    DG2[1] = Object.assign(DG2[1], { goal: G_.t1, cur: L.ro.t1, rc: L.rr.t1, fc: L.fc.t1, foot: L.foot(op.t[1] + op.t[2], S(op.t), G_.t1), footRc: L.foot(rc.t[1] + rc.t[2], S(rc.t), G_.t1) });
-    DG2[2] = Object.assign(DG2[2], { goal: G_.t2, cur: L.ro.t2, rc: L.rr.t2, fc: L.fc.t2, foot: L.foot(op.t[2], S(op.t), G_.t2), footRc: L.foot(rc.t[2], S(rc.t), G_.t2) });
+    DG2[0] = Object.assign(DG2[0], { goal: G_.w, cur: L.ro.w, rc: L.rr.w, fc: L.fc.w, foot: L.foot(op.i[1] + op.i[2], S(op.i), G_.w, op.unk.W), footRc: L.foot(rc.i[1] + rc.i[2], S(rc.i), G_.w, rc.unk.W) });
+    DG2[1] = Object.assign(DG2[1], { goal: G_.t1, cur: L.ro.t1, rc: L.rr.t1, fc: L.fc.t1, foot: L.foot(op.t[1] + op.t[2], S(op.t), G_.t1, op.unk.T), footRc: L.foot(rc.t[1] + rc.t[2], S(rc.t), G_.t1, rc.unk.T) });
+    DG2[2] = Object.assign(DG2[2], { goal: G_.t2, cur: L.ro.t2, rc: L.rr.t2, fc: L.fc.t2, foot: L.foot(op.t[2], S(op.t), G_.t2, op.unk.T), footRc: L.foot(rc.t[2], S(rc.t), G_.t2, rc.unk.T) });
     DG2.forEach(g => g.st = g.cur >= g.goal ? '달성' : (g.goal - g.cur).toFixed(1) + '%p 부족');
     window.SHOP_LIVE = { open: L.shopOpen.map(x => x.row), rcpt: L.shopRc.map(x => x.row) };
     const w = ['일', '월', '화', '수', '목', '금', '토'][L.sv.getDay()];
