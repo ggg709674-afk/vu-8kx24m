@@ -1288,7 +1288,7 @@ dSection(document.getElementById('dTv'), { title:'IPTV', vs:'+4.2%', total:441, 
 renderSections();
 // ── UIT 화면 ──
 const UIT_GOAL_N=150, UIT_GOAL_R=25, UIT_NET={open:374, rc:454};   // 목표 150건 · 유선 대비 25% / 분모=인터넷(단품+번들)
-const UIT_UNIT=[[5000,15000,25000],[10000,30000,50000]];        // [25% 미만, 25% 이상] × [100건 미만, 100건 이상, 150건 이상]
+const UIT_UNIT=[[7000,21000,35000],[10000,30000,50000]];        // 2026년 11·12월 정책서(9월까지는 5천/1만5천/2만5천) [25% 미만, 25% 이상] × [100건 미만, 100건 이상, 150건 이상]
 const tierOf=n=>n>=150?2:n>=100?1:0, won=n=>n>=10000?(Math.round(n/10000)).toLocaleString('ko-KR')+'만원':fmt(n)+'원';
 function renderUit(){
   const rc=BASIS==='rc', n=series('uit').slice(0,dUpto).reduce((a,b)=>a+b,0), net=rc?UIT_NET.rc:UIT_NET.open, r=n/net*100;
@@ -1316,7 +1316,7 @@ function renderUit(){
    +`<div class="dcard ug"><div class="dg-t" style="display:flex">UIT 그레이드<span style="font-weight:500;color:#8B95A1;font-size:12.5px;margin-left:6px">${rc?'접수로 계산한 예상':'이번 달 예상'}</span></div>
       <div class="gv"><b>${won(amt)}</b><span>${fmt(unit)}원 × ${n}건</span></div>
       <div class="gt">${gt.join('')}</div>
-      <div class="gn">${t<2?`150건 달성 시 건당 <b>${fmt(UIT_UNIT[rr][2])}원</b> · ${won(UIT_UNIT[rr][2]*UIT_GOAL_N)} 이상`:'최고 구간 달성'}${rr?'':` · 비중 25% 넘기면 단가 2배`}</div></div>`;
+      <div class="gn">${t<2?`150건 달성 시 건당 <b>${fmt(UIT_UNIT[rr][2])}원</b> · ${won(UIT_UNIT[rr][2]*UIT_GOAL_N)} 이상`:'최고 구간 달성'}${rr?'':` · 비중 25% 넘기면 건당 ${fmt(UIT_UNIT[1][t])}원`}</div></div>`;
   // 아래 카드
   const mx=(rows)=>{ const mt=rows.reduce((s,m)=>s+m[1],0); return `<div class="dp-mx">${rows.map((m,i)=>`<div><span class="n">${m[0]}</span><span class="bar"><i style="width:${m[1]/mt*100}%;opacity:${Math.max(.3,1-i*.12)}"></i></span><span class="c">${fmt(m[1])}</span><span class="p">${(m[1]/mt*100).toFixed(1)}%</span></div>`).join('')}</div>`; };
   document.getElementById('uStat').innerHTML=`<div class="dp-h"><h2>유심 ${rc?'접수':'개통'}</h2><span class="m">${rc?'워크라인 유효접수 기준':'티키 · 단말기 없이 유심만'}</span><span class="fcst">월말 예상 <b>${fmt(Math.round(n/dUpto*DIM))}</b>건</span></div>
@@ -1912,7 +1912,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
         `<div class="dg-x">${box(rc ? '개통으로 보면' : '접수로 보면', oR == null ? '-' : oR.toFixed(1) + '%', oR != null && oR < 25)}${box('25%까지', r >= 25 ? '달성' : Math.ceil(net * .25 - n) + '건', r < 25)}</div>`)
      + `<div class="dcard ug"><div class="dg-t" style="display:flex">UIT 그레이드<span style="font-weight:500;color:#8B95A1;font-size:12.5px;margin-left:6px">${rc ? '접수로 계산한 예상' : '이번 달 예상'}</span></div>
         <div class="gv"><b>${won(amt)}</b><span>${fmt(unit)}원 × ${fmt(n)}건</span></div><div class="gt">${gt.join('')}</div>
-        <div class="gn">${t < 2 ? `150건 달성 시 건당 <b>${fmt(UIT_UNIT[rr][2])}원</b> · ${won(UIT_UNIT[rr][2] * UIT_GOAL_N)} 이상` : '최고 구간 달성'}${rr ? '' : ' · 비중 25% 넘기면 단가 2배'}</div></div>`;
+        <div class="gn">${t < 2 ? `150건 달성 시 건당 <b>${fmt(UIT_UNIT[rr][2])}원</b> · ${won(UIT_UNIT[rr][2] * UIT_GOAL_N)} 이상` : '최고 구간 달성'}${rr ? '' : ` · 비중 25% 넘기면 건당 ${fmt(UIT_UNIT[1][t])}원`}</div></div>`;
     // 아래: 판매처별 유심(워크라인 업체별) — 표 하나로
     const src = rc ? LV.shopRc : LV.shopOpen;
     const rows = src.filter(x => x.u > 0 || (rc && x.ux > 0)).map(x => [x.row[0], x.u, x.row[1], x.row[1] ? x.u / x.row[1] * 100 : null, x.ux]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
