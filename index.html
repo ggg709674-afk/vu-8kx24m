@@ -1157,8 +1157,18 @@ document.getElementById('vmDaily').addEventListener('click',e=>{ if(e.target.id=
     const qid = new Set(queue.map(e => e.id));
     feed.length = 0; all.filter(e => !fid.has(e.id) && !qid.has(e.id)).forEach(e => feed.push(e));
     render();
-    if (fresh.length) onBatch(fresh.reverse());
+    if (!fresh.length) return;
+    if (window.__catchUp) { queue = queue.concat(fresh.reverse()); flushQ(); } else onBatch(fresh.reverse());
   };
+  // 창이 가려졌다 돌아왔을 때: 밀린 줄을 흘려 보내지 않고 한 번에 반영 (2026-12-14)
+  const flushQ = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (!live || !queue.length) return;
+    while (queue.length) { const e = queue.shift(); e.n = false; feed.unshift(e); }
+    if (window.__hbAll) window.__hbAll();
+    render();
+  };
+  window.__feedFlush = flushQ;
   const makeBatch = () => {           // 예시: 수집 1회분 (실데이터 연결 전에만)
     const n = 4 + Math.floor(Math.random()*5), out = [];
     for (let i = 0; i < n; i++) {
@@ -1756,7 +1766,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
 (() => {
   const SB = 'https://qpexfvwrlwkpjyihlnwz.supabase.co', KEY = 'sb_publishable_jHI1F0XBC9cYC1d43-MoBA_JFqLQdky';
   const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
-  const get = q => fetch(`${SB}/rest/v1/vu_shared?${q}`, { headers: H }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const get = q => fetch(`${SB}/rest/v1/vu_shared?${q}`, { headers: H, signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const pad = n => String(n).padStart(2, '0');
   const cls = n => { if (!n) return null; n = String(n); if (/전화|VoIP|070/i.test(n)) return null; if (/인터넷|광랜|기가/.test(n)) return 'W'; if (/스탠다드|이코노미|[Aa]ll|넷플릭스/i.test(n)) return 'T'; return null; };
   const spd = n => n.includes('기가라이트') ? 1 : n.includes('광랜') ? 0 : n.includes('기가') ? 2 : 1;   // [광랜, 500M, 1G]
@@ -2023,10 +2033,12 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
         feedApply();
         if (!window.__feedQ || !window.__feedQ()) hbAll();   // 흘려 보낼 줄이 없으면 보류분 바로 반영
       } else document.querySelectorAll('.fh .ex').forEach(x => x.textContent = '예시');
+      window.__catchUp = false;
       reveal();   // 숫자·목록 다 채운 뒤 한 번에 표시
     } catch (e) {
       console.warn('실데이터 연결 실패 — 예시 데이터로 표시', e);
-      document.querySelectorAll('.lvT').forEach(x => x.textContent = '연결 실패 · 예시 데이터');
+      lastSig = '';   // 읽기에 실패하면 다음 확인(10초) 때 다시 읽음
+      if (!HB.main) document.querySelectorAll('.lvT').forEach(x => x.textContent = '연결 실패 · 예시 데이터');
       reveal();
     }
   }
@@ -2042,13 +2054,18 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       // 워커는 본데이터 저장 → 몇 초 뒤 실시간 목록 저장. 목록이 아직이면 잠깐 기다렸다 함께 읽어야 숫자만 먼저 튀지 않음(최대 90초)
       const sm = (r.find(x => x.id === 'main') || {}).s || '', sf = (r.find(x => x.id === 'feed') || {}).s || '';
       if (lastSig && sm && sf && sm > sf && Date.now() - new Date(sm).getTime() < 90000) return;
-      if (sig !== lastSig) { lastSig = sig; await load(); }
+      if (sig !== lastSig) { lastSig = sig; await load(); } else window.__catchUp = false;
     } catch (e) { if (!lastSig) { await load(); } }
     finally { busy = false; }
   }
   tick();
   setInterval(tick, 10 * 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });   // 다른 탭 보다 돌아오면 바로 확인
+  let hidAt = document.hidden ? Date.now() : 0;
+  document.addEventListener('visibilitychange', () => {   // 다른 탭·창 보다 돌아오면 바로 확인, 30초 넘게 가려져 있었으면 밀린 건 한 번에 반영
+    if (document.hidden) { hidAt = Date.now(); return; }
+    if (hidAt && Date.now() - hidAt > 30000) { window.__catchUp = true; if (window.__feedFlush) window.__feedFlush(); }
+    hidAt = 0; tick();
+  });
 })();
 </script>
 
