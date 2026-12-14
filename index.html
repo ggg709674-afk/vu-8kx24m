@@ -1192,6 +1192,7 @@ document.getElementById('vmDaily').addEventListener('click',e=>{ if(e.target.id=
   };
   let gap = 0;
   window.__feedQ = () => queue.length;
+  window.__feedHeld = () => new Set(curMode === 'rc' ? queue.map(e => e.id) : []);   // 아직 안 흘러 들어온 접수 줄
   // 숫자 깜빡임: 줄 하나 들어오기 전/후 숫자를 비교해 바뀐 칸만 살짝 빛나게
   const NB_IDS = ['vTd', 'uTd', 'dGoals', 'uGoals', 'dWire', 'dTv', 'dShop', 'uType', 'fCnt', 'fCnt3', 'tlFc', 'tuFc'];
   const nbSig = x => x.textContent || (x.tagName === 'rect' ? x.getAttribute('height') || '' : x.tagName === 'path' ? x.getAttribute('d') || '' : '');   // 차트 막대는 높이로 비교
@@ -1820,8 +1821,17 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       uit: { n: uN, cancel: uCancel, today: uToday, daily: dU, rcDaily: dUr, rcN: ur.valid ?? null, rcToday: ur.today ?? null, rcTotal: ur.mobile ?? null, pending: main.uitPending ?? null, netOpen, netRc } };
   }
 
+  // 오늘 접수 = 워크라인 접수(취소·반송 제외) — 티키 청약은 입력이 늦어 낮에는 적게 나옴 (사용자 2026-12-14). 실시간 목록과 같은 줄로 셈. 이번 달·비율은 티키 그대로
+  function rcToday(L) {
+    const F = typeof FEED_DATA === 'undefined' ? null : FEED_DATA; if (!F || !F.rcpt || F.date !== L.today) return;
+    const held = window.__feedHeld ? window.__feedHeld() : new Set(), a = F.rcpt.filter(x => x.k === 'wire' && !x.c && !held.has(x.i));
+    const tv = x => [...String(x.p || '').matchAll(/(?:스탠다드|ALL|이코노미)(?:×(\d+))?/g)].reduce((n, m) => n + (+m[1] || 1), 0);
+    L.tkRc = { set: L.setT.rc, W: L.tRc.W, T: L.tRc.T };
+    L.tRc = { W: a.reduce((n, x) => n + (x.ni || 0), 0), T: a.reduce((n, x) => n + tv(x), 0) };
+    L.setT.rc = a.length; L.dRc[L.D - 1] = a.length;
+  }
   function apply(L, soft) {   // soft = 보류분 풀기(날짜 슬라이더는 건드리지 않음)
-    LV = L; window.LV = L;
+    rcToday(L); LV = L; window.LV = L;
     YR = L.Y; MO = L.M; DIM = L.dim; G_ = { w: L.G.유선, t1: L.G.tv1, t2: L.G.tv2 };
     SHOP_COLS[2][1] = G_.w + '%'; SHOP_COLS[4][1] = G_.t1 + '%'; SHOP_COLS[5][1] = G_.t2 + '%';
     const fill = (arr, src) => { arr.length = 0; src.forEach(v => arr.push(v)); };
@@ -1845,7 +1855,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   renderGoals = function () { _rg(); if (!LV) return; const rc = BASIS === 'rc', L = LV, S = L.S;
     const tW = rc ? L.tRc.W : L.tOpen.W, tT = rc ? L.tRc.T : L.tOpen.T;
     document.getElementById('vTd').innerHTML = `<div><div class="k">오늘 개통 <em class="ku">세트</em></div><div class="v up">+${L.setT.open}</div><div class="s">인터넷 ${L.tOpen.W} · TV ${L.tOpen.T}</div></div>
-      <div><div class="k">오늘 접수 <em class="ku">세트</em></div><div class="v up">+${L.setT.rc}</div><div class="s">인터넷 ${L.tRc.W} · TV ${L.tRc.T}</div></div>
+      <div${L.tkRc ? ` title="워크라인 접수 기준(취소·반송 제외) · 지금 티키에 입력된 청약은 인터넷 ${L.tkRc.W} · TV ${L.tkRc.T}"` : ''}><div class="k">오늘 접수 <em class="ku">세트</em></div><div class="v up">+${L.setT.rc}</div><div class="s">인터넷 ${L.tRc.W} · TV ${L.tRc.T}</div></div>
       <div id="tdMon">${rc ? `<div class="k">이번 달 접수 <em class="ku">세트</em></div><div class="v">${fmt(L.setT.mRc)}</div><div class="s">인터넷 ${fmt(S(L.rc.i))} · TV ${fmt(S(L.rc.t))}</div>`
                            : `<div class="k">이번 달 개통 <em class="ku">세트</em></div><div class="v">${fmt(L.setT.mOpen)}</div><div class="s">인터넷 ${fmt(S(L.op.i))} · TV ${fmt(S(L.op.t))}</div>`}</div>`; };
   const _rs = renderSections;
@@ -1945,7 +1955,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   const relV = x => { const r = HB.rv[x.m][x.v]; if (r) HB.dv[x.m][x.v] = r; else delete HB.dv[x.m][x.v]; };
   const hbHeld = () => !!HB.main && (HB.units.wO.length + HB.units.wR.length + HB.units.uO.length + HB.vend.length > 0 || (HB.ur && HB.ru && UF.some(f => HB.ur[f] !== HB.ru[f])));
   function hbStep(e, Q, mode) {
-    if (!hbHeld()) return;
+    if (!hbHeld()) { if (mode === 'rc' && HB.main) apply(hbView(), true); return; }
     const q = Q.length, need = n => Math.ceil(n / (q + 1));
     // 짝: 개통 기준 = 인터넷 줄↔개통 고객, 유심 줄↔유심 개통 / 접수 기준 = 인터넷 줄↔접수 고객, 유심 줄(취소 아님)↔유효접수
     const M = mode === 'rc' ? { wR: x => x.k === 'wire', ur: x => x.k === 'usim' && !x.c } : { wO: x => x.k === 'wire', uO: x => x.k === 'usim' };
@@ -1988,7 +1998,8 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const its = rc ? FEED_DATA.rcpt : FEED_DATA.open;
     if (rc) Object.assign(FEED_CNT, { mode: 'rc', wire: its.reduce((a, x) => a + (x.ni || 0), 0), usim: its.filter(x => x.k === 'usim' && !x.c).length, cx: its.filter(x => x.c).length });
     else Object.assign(FEED_CNT, { mode: 'open', wire: FEED_DATA.wOpen, usim: its.filter(x => x.k === 'usim').length, dev: its.filter(x => x.k === 'dev').length });
-    window.feedLive(its, rc ? 'rc' : 'open'); }
+    window.feedLive(its, rc ? 'rc' : 'open');
+    if (HB.main) apply(hbView(), true); }   // 오늘 접수(워크라인) 다시 맞춤
   window.feedApply = feedApply; window.__feedData = () => FEED_DATA;
   function rerender() { renderGoals(); renderSections(); renderShops(); drawDaily(dUpto); renderUit(); renderSum(); }
 
@@ -2006,7 +2017,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
       apply(hbView());
       if (fd && Array.isArray(fd.items) && window.feedLive) {
         const ok = fd.date === today;
-        FEED_DATA = { open: ok ? fd.items : [], rcpt: ok && Array.isArray(fd.rcpt) ? fd.rcpt : null, wOpen: LV.tOpen.W };
+        FEED_DATA = { date: fd.date, open: ok ? fd.items : [], rcpt: ok && Array.isArray(fd.rcpt) ? fd.rcpt : null, wOpen: LV.tOpen.W };
         feedApply();
         if (!window.__feedQ || !window.__feedQ()) hbAll();   // 흘려 보낼 줄이 없으면 보류분 바로 반영
       } else document.querySelectorAll('.fh .ex').forEach(x => x.textContent = '예시');
