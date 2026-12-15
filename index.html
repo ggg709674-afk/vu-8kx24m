@@ -639,8 +639,8 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 .s-more:hover{background:#E5E8EB}
 /* 요약 하단 개통·접수 추이 (2026-12-15) */
 .str .s-h{align-items:center}.str .lg{margin-left:auto;display:flex;gap:16px;font-size:12.5px;color:#6B7684;white-space:nowrap}.str .lg span{display:inline-flex;align-items:center;gap:6px}.str .lg i{width:14px;height:3px;border-radius:2px}.str .lg b{color:#191F28;font-variant-numeric:tabular-nums}
-.str .trw{overflow-x:auto;-webkit-overflow-scrolling:touch}.str .trw svg{display:block;width:100%;min-width:760px}
-.str .hv{cursor:default}.str .hv:hover rect.bg{fill:#F2F4F6}
+.str .trw{overflow-x:auto;-webkit-overflow-scrolling:touch}.str .trw svg{display:block;width:100%}
+.str .trin{position:relative}.str .ttp{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid #E5E8EB;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.10);padding:10px 12px;font-size:12.5px;color:#4E5968;min-width:150px;font-variant-numeric:tabular-nums}.str .ttp .d{font-weight:800;color:#191F28;margin-bottom:6px}.str .ttp .r{display:flex;align-items:center;gap:6px;line-height:1.7}.str .ttp .r i{width:10px;height:3px;border-radius:2px}.str .ttp .r b{margin-left:auto;padding-left:14px;color:#191F28;font-size:13.5px}.str .ttp .k{margin-top:6px;padding-top:6px;border-top:1px solid #F2F4F6;font-size:11.5px;color:#8B95A1;white-space:nowrap}
 @media (max-width:640px){.str .s-h{flex-direction:column;align-items:flex-start;gap:6px}.str .lg{margin-left:0}}
 @media (max-width:980px){.sgo{grid-template-columns:1fr}.srow{grid-template-columns:1fr}}
 @media (max-width:640px){#vS .dhl{padding:16px 18px}.sgo{gap:14px}.sgi{gap:10px!important}.sgg.w .sgi{grid-template-columns:repeat(2,minmax(0,1fr))}.sgg.w .sg:last-child{grid-column:1/-1}.sg{padding:14px 14px;gap:7px}.sg-v b{font-size:21px}.sg-f{font-size:12px}.stb{padding:16px 14px}.stt>span{font-size:14px;padding:11px 4px}.smv{grid-template-columns:1fr;gap:12px}}
@@ -1705,29 +1705,32 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
     <div class="stt"><span class="h l"></span><span class="h">오늘</span><span class="h">이번 달</span><span class="h">지난달 대비</span><span class="h">월말 예상</span>
     ${rows.map(r => `<span class="l" data-go="${r[1]}">${r[0]}</span><span>${r[2] == null ? '-' : '+' + fmt(r[2])}</span><span>${fmt(r[3])}</span>${pc(r[4])}<span class="sfc">${fmt(r[5])}</span>`).join('')}</div>
     <div class="s-nt">오늘 기기 ${fmt(L.dev || 0)}건 · 지난달 대비 = 워크라인 기준 어제까지, 지난달 같은 날짜까지와 비교</div>`;
-  // 개통·접수 추이 (유선=세트, UIT=유심) — 가로로 긴 선 차트
+  // 개통·접수 추이 (유선=세트, UIT=유심) — 1일~오늘, 끝에 누적, 마우스 올리면 그날 수량 (2026-12-15)
   const trend = (id, title, unit, op, rcv) => { const el = document.getElementById(id); if (!el) return;
-    const n = L.D, o = op.slice(0, n), c = rcv.slice(0, n), dim = L.dim, W = 1200, H = 240, PL = 40, PR = 24, PT = 26, PB = 30;
+    const n = L.D, o = op.slice(0, n).map(v => v || 0), c = rcv.slice(0, n).map(v => v || 0), cw = el.querySelector('.trw') ? el.querySelector('.trw').clientWidth : el.clientWidth - 48, W = Math.max(cw > 200 ? cw : 1130, 152 + n * 34), H = 250,   // 화면 폭 그대로(글씨 크기 고정), 좁으면 옆으로 밀기
+      PL = 40, PR = 112, PT = 22, PB = 30;
     const mx = Math.max(1, ...o, ...c), st = mx > 300 ? 100 : mx > 120 ? 50 : mx > 50 ? 20 : 10, top = Math.ceil(mx * 1.15 / st) * st;
-    const bw = (W - PL - PR) / dim, x = i => PL + bw * i + bw / 2, y = v => PT + (1 - v / top) * (H - PT - PB);
+    const bw = (W - PL - PR) / n, x = i => PL + bw * i + bw / 2, y = v => PT + (1 - v / top) * (H - PT - PB);
     const line = a => a.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+    const cum = a => a.reduce((r, v, i) => (r.push((r[i - 1] || 0) + v), r), []), co = cum(o), cc = cum(c);
     let g = '';
-    for (let d = 1; d <= dim; d++) if (isWE(d)) g += `<rect x="${PL + bw * (d - 1)}" y="${PT}" width="${bw}" height="${H - PT - PB}" fill="#F7F8FA"/>`;
-    for (let v = 0; v <= top; v += st) g += `<line x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF0F3"/><text x="${PL - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#B0B8C1">${v}</text>`;
-    for (let d = 1; d <= dim; d++) { const td = d === n; g += `<text x="${x(d - 1)}" y="${H - 9}" text-anchor="middle" font-size="11" font-weight="${td ? 700 : 500}" fill="${td ? '#3182F6' : d > n ? '#D1D6DB' : isWE(d) ? '#B0B8C1' : '#6B7684'}">${td ? '오늘' : d === 1 ? L.M + '/1' : d}</text>`; }
+    for (let d = 1; d <= n; d++) if (isWE(d)) g += `<rect x="${PL + bw * (d - 1)}" y="${PT}" width="${bw}" height="${H - PT - PB}" fill="#F7F8FA"/>`;
+    for (let v = 0; v <= top; v += st) g += `<line x1="${PL}" x2="${W - PR + 8}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF0F3"/><text x="${PL - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#B0B8C1">${v}</text>`;
+    for (let d = 1; d <= n; d++) { const td = d === n; g += `<text x="${x(d - 1)}" y="${H - 9}" text-anchor="middle" font-size="11.5" font-weight="${td ? 700 : 500}" fill="${td ? '#3182F6' : isWE(d) ? '#B0B8C1' : '#6B7684'}">${td ? '오늘' : d === 1 ? L.M + '/1' : d}</text>`; }
     g += `<path d="${line(o)}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="#3182F6" opacity=".07"/>`;
     g += `<path d="${line(c)}" fill="none" stroke="#9CC3FA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="${line(o)}" fill="none" stroke="#3182F6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
     c.forEach((v, i) => g += `<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="#fff" stroke="#9CC3FA" stroke-width="1.8"/>`);
     o.forEach((v, i) => g += `<circle cx="${x(i)}" cy="${y(v)}" r="${i === n - 1 ? 4 : 2.8}" fill="${i === n - 1 ? '#3182F6' : '#fff'}" stroke="#3182F6" stroke-width="2"/>`);
-    const lb = (v, yy, col) => `<text x="${x(n - 1)}" y="${yy}" text-anchor="middle" font-size="12" font-weight="800" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">${v}</text>`;
-    // 오늘 값: 둘 다 점 위에 — 높은 쪽이 위, 가까우면 한 줄 위로 쌓음(바닥 날짜 글자와 안 겹치게)
-    const yo = y(o[n - 1]), yc = y(c[n - 1]), cTop = yc <= yo, yA = Math.min(yo, yc), yB = Math.max(yo, yc);
-    const lB = yB - 9, lA = Math.min(yA - 9, lB - 15);
-    g += lb(c[n - 1], cTop ? lA : lB, '#5A9BF0') + lb(o[n - 1], cTop ? lB : lA, '#3182F6');
-    for (let i = 0; i < n; i++) g += `<g class="hv"><title>${L.M}/${i + 1}  개통 ${o[i]} · 접수 ${c[i]}</title><rect class="bg" x="${PL + bw * i}" y="${PT}" width="${bw}" height="${H - PT - PB}" fill="transparent" opacity=".6"/></g>`;
+    // 끝: 이번 달 누적 (선 끝 높이에 맞추되 서로 안 겹치게)
+    const yo = y(o[n - 1]), yc = y(c[n - 1]), oTop = yo <= yc; let ya = Math.min(yo, yc), yb = Math.max(yo, yc); if (yb - ya < 34) { const m = (ya + yb) / 2; ya = m - 17; yb = m + 17; }
+    ya = Math.max(PT + 12, ya); yb = Math.max(ya + 34, Math.min(H - PB - 14, yb)); ya = Math.min(ya, yb - 34);
+    const tag = (yy, lbl, v, col) => `<text x="${W - PR + 16}" y="${yy - 3}" font-size="11" fill="#8B95A1">${lbl} 누적</text><text x="${W - PR + 16}" y="${yy + 13}" font-size="15" font-weight="800" fill="${col}">${fmt(v)}</text>`;
+    g += tag(oTop ? ya : yb, '개통', co[n - 1], '#3182F6') + tag(oTop ? yb : ya, '접수', cc[n - 1], '#5A9BF0');
+    g += `<line class="tg" x1="0" x2="0" y1="${PT}" y2="${H - PB}" stroke="#191F28" stroke-width="1" opacity="0" stroke-dasharray="3 3"/>`;
     el.innerHTML = `<div class="s-h"><h2>${title}</h2><span class="m">${L.M}월 1일 ~ ${n}일 · ${unit}</span><span class="lg"><span><i style="background:#3182F6"></i>개통</span><span><i style="background:#9CC3FA"></i>접수</span></span></div>
-      <div class="trw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title} 일자별 개통·접수 추이">${g}</svg></div>`;
-    const sc = el.querySelector('.trw'); if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, x(n - 1) / W * sc.scrollWidth - sc.clientWidth + 60); };   // 휴대폰: 오늘이 보이게
+      <div class="trw"><div class="trin" style="width:${W}px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title} 일자별 개통·접수 추이">${g}</svg><div class="ttp" hidden></div></div></div>`;
+    el._tr = { o, c, co, cc, n, W, PL, bw, x };
+    const sc = el.querySelector('.trw'); if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sc.scrollWidth; };   // 휴대폰: 오늘이 보이게
   trend('sTrW', '유선 개통·접수 추이', '세트 기준(인터넷+TV 묶음)', DAILY_ALL, RC_ALL);
   trend('sTrU', 'UIT 개통·접수 추이', '유심 · 개통=티키, 접수=워크라인 유효접수', UIT_OPEN, UIT_RC);
   // 판매처 움직임
@@ -1743,6 +1746,21 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   mv.innerHTML = head + `<div class="smv"><div><h3><i style="background:#E5484D"></i>증가</h3>${li('up')}</div><div><h3><i style="background:#3182F6"></i>감소</h3>${li('dn')}</div></div>
     <button class="s-more" type="button" onclick="openShopList()">판매처 실적추이 전체 보기</button>`;
 }
+(() => {   // 추이 차트 툴팁 — 날짜별 수량 + 그날까지 누적
+  const WD = '일월화수목금토';
+  const show = e => { const box = e.target.closest && e.target.closest('.str'); document.querySelectorAll('.str .ttp').forEach(tp => { if (!box || !box.contains(tp)) { tp.hidden = true; const l = tp.parentNode.querySelector('.tg'); if (l) l.setAttribute('opacity', 0); } });
+    if (!box || !box._tr) return; const svg = box.querySelector('svg'), tp = box.querySelector('.ttp'), r = svg.getBoundingClientRect(), T = box._tr;
+    const sx = (e.clientX - r.left) / r.width * T.W, i = Math.floor((sx - T.PL) / T.bw);
+    if (i < 0 || i >= T.n || e.clientY < r.top || e.clientY > r.bottom) { tp.hidden = true; svg.querySelector('.tg').setAttribute('opacity', 0); return; }
+    const d = i + 1, wd = WD[new Date(YR, MO - 1, d).getDay()], ln = svg.querySelector('.tg'); ln.setAttribute('x1', T.x(i)); ln.setAttribute('x2', T.x(i)); ln.setAttribute('opacity', .35);
+    tp.innerHTML = `<div class="d">${MO}/${d} (${wd})${d === T.n ? ' · 오늘' : ''}</div><div class="r"><i style="background:#3182F6"></i>개통<b>${fmt(T.o[i])}</b></div><div class="r"><i style="background:#9CC3FA"></i>접수<b>${fmt(T.c[i])}</b></div><div class="k">${d === 1 ? '1일' : '1일~' + d + '일'} 누적 · 개통 ${fmt(T.co[i])} · 접수 ${fmt(T.cc[i])}</div>`;
+    tp.hidden = false; const pr = tp.parentNode.getBoundingClientRect(), px = T.x(i) / T.W * r.width + (r.left - pr.left), w = tp.offsetWidth;
+    const vr = box.querySelector('.trw').getBoundingClientRect(), lo = vr.left - pr.left + 4, hi = vr.right - pr.left - w - 4;   // 보이는 범위 안에
+    let lx = px + 14 + w > vr.right - pr.left ? px - 14 - w : px + 14; tp.style.left = Math.max(lo, Math.min(hi, lx)) + 'px'; tp.style.top = Math.max(4, e.clientY - pr.top - tp.offsetHeight / 2) + 'px'; };
+  document.addEventListener('pointermove', show); document.addEventListener('pointerdown', show);
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (VIEW === 'sum' && window.LV) renderSum(); }, 200); });
+  document.addEventListener('pointerleave', () => document.querySelectorAll('.str .ttp').forEach(tp => tp.hidden = true));
+})();
 document.addEventListener('click', e => { const t = e.target.closest('#vS [data-go]'); if (t) { setView(t.dataset.go); return; }
   const v = e.target.closest('#vS .sv'); if (v) openShopModal(v.dataset.v, v.dataset.k, BASIS === 'rc' ? 'r' : 'o'); });
 
