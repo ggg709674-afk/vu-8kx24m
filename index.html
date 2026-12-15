@@ -637,6 +637,11 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 .sv0{padding:14px 0;font-size:13px;color:#B0B8C1}
 .s-more{appearance:none;border:0;background:#F2F4F6;color:#4E5968;font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:9px 14px;margin-top:14px;cursor:pointer;width:100%}
 .s-more:hover{background:#E5E8EB}
+/* 요약 하단 개통·접수 추이 (2026-12-15) */
+.str .s-h{align-items:center}.str .lg{margin-left:auto;display:flex;gap:16px;font-size:12.5px;color:#6B7684;white-space:nowrap}.str .lg span{display:inline-flex;align-items:center;gap:6px}.str .lg i{width:14px;height:3px;border-radius:2px}.str .lg b{color:#191F28;font-variant-numeric:tabular-nums}
+.str .trw{overflow-x:auto;-webkit-overflow-scrolling:touch}.str .trw svg{display:block;width:100%;min-width:760px}
+.str .hv{cursor:default}.str .hv:hover rect.bg{fill:#F2F4F6}
+@media (max-width:640px){.str .s-h{flex-direction:column;align-items:flex-start;gap:6px}.str .lg{margin-left:0}}
 @media (max-width:980px){.sgo{grid-template-columns:1fr}.srow{grid-template-columns:1fr}}
 @media (max-width:640px){#vS .dhl{padding:16px 18px}.sgo{gap:14px}.sgi{gap:10px!important}.sgg.w .sgi{grid-template-columns:repeat(2,minmax(0,1fr))}.sgg.w .sg:last-child{grid-column:1/-1}.sg{padding:14px 14px;gap:7px}.sg-v b{font-size:21px}.sg-f{font-size:12px}.stb{padding:16px 14px}.stt>span{font-size:14px;padding:11px 4px}.smv{grid-template-columns:1fr;gap:12px}}
 html.boot body>#vuLock{visibility:visible}
@@ -825,6 +830,8 @@ html.boot body>#vuLock{visibility:visible}
     <section class="dcard stb" id="sNum"></section>
     <section class="dcard stb" id="sMov"></section>
   </div>
+  <section class="dcard stb str" id="sTrW"></section>
+  <section class="dcard stb str" id="sTrU"></section>
 </div></div>
 
 <div id="vK"><div class="dw">
@@ -1698,6 +1705,31 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
     <div class="stt"><span class="h l"></span><span class="h">오늘</span><span class="h">이번 달</span><span class="h">지난달 대비</span><span class="h">월말 예상</span>
     ${rows.map(r => `<span class="l" data-go="${r[1]}">${r[0]}</span><span>${r[2] == null ? '-' : '+' + fmt(r[2])}</span><span>${fmt(r[3])}</span>${pc(r[4])}<span class="sfc">${fmt(r[5])}</span>`).join('')}</div>
     <div class="s-nt">오늘 기기 ${fmt(L.dev || 0)}건 · 지난달 대비 = 워크라인 기준 어제까지, 지난달 같은 날짜까지와 비교</div>`;
+  // 개통·접수 추이 (유선=세트, UIT=유심) — 가로로 긴 선 차트
+  const trend = (id, title, unit, op, rcv) => { const el = document.getElementById(id); if (!el) return;
+    const n = L.D, o = op.slice(0, n), c = rcv.slice(0, n), dim = L.dim, W = 1200, H = 240, PL = 40, PR = 24, PT = 26, PB = 30;
+    const mx = Math.max(1, ...o, ...c), st = mx > 300 ? 100 : mx > 120 ? 50 : mx > 50 ? 20 : 10, top = Math.ceil(mx * 1.15 / st) * st;
+    const bw = (W - PL - PR) / dim, x = i => PL + bw * i + bw / 2, y = v => PT + (1 - v / top) * (H - PT - PB);
+    const line = a => a.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+    let g = '';
+    for (let d = 1; d <= dim; d++) if (isWE(d)) g += `<rect x="${PL + bw * (d - 1)}" y="${PT}" width="${bw}" height="${H - PT - PB}" fill="#F7F8FA"/>`;
+    for (let v = 0; v <= top; v += st) g += `<line x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}" stroke="#EEF0F3"/><text x="${PL - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#B0B8C1">${v}</text>`;
+    for (let d = 1; d <= dim; d++) { const td = d === n; g += `<text x="${x(d - 1)}" y="${H - 9}" text-anchor="middle" font-size="11" font-weight="${td ? 700 : 500}" fill="${td ? '#3182F6' : d > n ? '#D1D6DB' : isWE(d) ? '#B0B8C1' : '#6B7684'}">${td ? '오늘' : d === 1 ? L.M + '/1' : d}</text>`; }
+    g += `<path d="${line(o)}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z" fill="#3182F6" opacity=".07"/>`;
+    g += `<path d="${line(c)}" fill="none" stroke="#9CC3FA" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="${line(o)}" fill="none" stroke="#3182F6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    c.forEach((v, i) => g += `<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="#fff" stroke="#9CC3FA" stroke-width="1.8"/>`);
+    o.forEach((v, i) => g += `<circle cx="${x(i)}" cy="${y(v)}" r="${i === n - 1 ? 4 : 2.8}" fill="${i === n - 1 ? '#3182F6' : '#fff'}" stroke="#3182F6" stroke-width="2"/>`);
+    const lb = (v, yy, col) => `<text x="${x(n - 1)}" y="${yy}" text-anchor="middle" font-size="12" font-weight="800" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">${v}</text>`;
+    // 오늘 값: 둘 다 점 위에 — 높은 쪽이 위, 가까우면 한 줄 위로 쌓음(바닥 날짜 글자와 안 겹치게)
+    const yo = y(o[n - 1]), yc = y(c[n - 1]), cTop = yc <= yo, yA = Math.min(yo, yc), yB = Math.max(yo, yc);
+    const lB = yB - 9, lA = Math.min(yA - 9, lB - 15);
+    g += lb(c[n - 1], cTop ? lA : lB, '#5A9BF0') + lb(o[n - 1], cTop ? lB : lA, '#3182F6');
+    for (let i = 0; i < n; i++) g += `<g class="hv"><title>${L.M}/${i + 1}  개통 ${o[i]} · 접수 ${c[i]}</title><rect class="bg" x="${PL + bw * i}" y="${PT}" width="${bw}" height="${H - PT - PB}" fill="transparent" opacity=".6"/></g>`;
+    el.innerHTML = `<div class="s-h"><h2>${title}</h2><span class="m">${L.M}월 1일 ~ ${n}일 · ${unit}</span><span class="lg"><span><i style="background:#3182F6"></i>개통</span><span><i style="background:#9CC3FA"></i>접수</span></span></div>
+      <div class="trw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title} 일자별 개통·접수 추이">${g}</svg></div>`;
+    const sc = el.querySelector('.trw'); if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, x(n - 1) / W * sc.scrollWidth - sc.clientWidth + 60); };   // 휴대폰: 오늘이 보이게
+  trend('sTrW', '유선 개통·접수 추이', '세트 기준(인터넷+TV 묶음)', DAILY_ALL, RC_ALL);
+  trend('sTrU', 'UIT 개통·접수 추이', '유심 · 개통=티키, 접수=워크라인 유효접수', UIT_OPEN, UIT_RC);
   // 판매처 움직임
   const T = new Date(), cur = window.WVALL && WVALL[smIso(T).slice(0, 7)], mv = document.getElementById('sMov');
   const head = `<div class="s-h"><h2>판매처 실적 변동</h2><span class="m">${rc ? '유효접수' : '개통'} 기준 · 최근 추이 및 전월 동기 대비</span></div>`;
