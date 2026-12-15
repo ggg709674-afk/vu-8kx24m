@@ -1654,11 +1654,13 @@ function togFull(){ const d=document, el=d.documentElement, on=d.fullscreenEleme
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>{ if(x.dataset.v==='sum'&&VIEW==='sum') togFull(); else setView(x.dataset.v); });
 (()=>{ const b=document.querySelector('.nav button[data-v="sum"]'); if(!b) return;
   // 전체화면: 메뉴 숨기고 비율 그대로 확대. 요약은 '아래 끝 = 유선 추이 박스 윗선'이 되게 맞춤(모니터 크기와 상관없이 같은 범위), 다른 화면은 폭에 맞춤
-  const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement, B=document.documentElement; b.title=on?'전체화면 끄기: ESC':'요약 화면에서 한 번 더 누르면 전체화면';
-    document.documentElement.classList.toggle('fs',!!on); if(!on){ B.style.zoom=''; return; }
-    const cur=parseFloat(B.style.zoom)||1; let z=innerWidth/1240; const tr=VIEW==='sum'&&document.getElementById('sTrW');
-    if(tr&&tr.offsetParent){ const top=(tr.getBoundingClientRect().top+scrollY)/cur+3; z=Math.min(z,innerHeight/top); }
-    z=Math.floor(z*1000)/1000; if(Math.abs(z-cur)>0.002) B.style.zoom=z; };
+  const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement, B=document.documentElement, tr=document.getElementById('sTrW'); b.title=on?'전체화면 끄기: ESC':'요약 화면에서 한 번 더 누르면 전체화면';
+    B.classList.toggle('fs',!!on); if(!on){ B.style.zoom=''; if(tr) tr.style.marginTop=''; return; }
+    const cur=parseFloat(B.style.zoom)||1; let z=innerWidth/1240; const row=VIEW==='sum'&&document.querySelector('#vS .srow');
+    if(row&&row.offsetParent){ const need=(row.getBoundingClientRect().bottom+scrollY)/cur+14; z=Math.min(z,innerHeight/need); z=Math.floor(z*1000)/1000;
+      const mt=Math.max(0,Math.ceil(innerHeight/z-need)+2)+'px'; if(tr&&tr.style.marginTop!==mt) tr.style.marginTop=mt; }   // 세로가 남는 모니터: 추이 박스를 화면 바로 아래로 밀어 안 보이게
+    else { z=Math.floor(z*1000)/1000; if(tr) tr.style.marginTop=''; }
+    if(Math.abs(z-cur)>0.002) B.style.zoom=z; };
   window.fsFit=t; addEventListener('resize', t); t(); document.addEventListener('fullscreenchange',()=>{ t(); scrollTo(0,0); }); document.addEventListener('webkitfullscreenchange',t);
   const dw=document.querySelector('#vS .dw'); if(dw&&window.ResizeObserver) new ResizeObserver(()=>{ if(document.documentElement.classList.contains('fs')) t(); }).observe(dw); })();
 // 스크롤해서 제목 옆 개통/접수가 상단 메뉴 뒤로 가면 메뉴 가운데에 같은 버튼 표시 (2026-12-11)
