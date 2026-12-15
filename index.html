@@ -53,7 +53,7 @@ button{font:inherit;color:inherit}
 .nav button.on{color:var(--topInk);font-weight:700}
 .nav button.on:after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--topInk);border-radius:2px}
 [data-theme="c"] .nav button.on:after{background:var(--lime)}
-.tr{margin-left:auto;display:flex;align-items:center;gap:6px}.stk{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13.5px;font-weight:650;color:var(--ink2);cursor:pointer;font-family:inherit}.tsep{width:1px;height:20px;background:var(--line);margin:0 6px}.hseg{display:flex;gap:2px;background:#F2F4F6;border-radius:9px;padding:3px}.hseg button{border:0;background:none;height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:650;color:#8B95A1;cursor:pointer;font-family:inherit}.hseg button.on{background:#fff;color:#191F28;box-shadow:0 1px 2px rgba(0,0,0,.08)}#bsSw button.on{color:#1B64DA}.stk:hover{border-color:#B0B8C1;color:var(--ink)}html.fs header.top{display:none}.stk svg{color:#6B7684}
+.tr{margin-left:auto;display:flex;align-items:center;gap:6px}.stk{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13.5px;font-weight:650;color:var(--ink2);cursor:pointer;font-family:inherit}.tsep{width:1px;height:20px;background:var(--line);margin:0 6px}.hseg{display:flex;gap:2px;background:#F2F4F6;border-radius:9px;padding:3px}.hseg button{border:0;background:none;height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:650;color:#8B95A1;cursor:pointer;font-family:inherit}.hseg button.on{background:#fff;color:#191F28;box-shadow:0 1px 2px rgba(0,0,0,.08)}#bsSw button.on{color:#1B64DA}.stk:hover{border-color:#B0B8C1;color:var(--ink)}html.fs header.top{display:none}html.fs body{margin-left:auto;margin-right:auto}.stk svg{color:#6B7684}
 .ib{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--mute);cursor:pointer}
 [data-theme="c"] .ib{border-color:#334155;color:#CBD5E1}
 .ib:hover{color:var(--topInk)}
@@ -1647,13 +1647,20 @@ function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(
 document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
 document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });   // 제목 자리 개통/접수 탭 (2026-12-11)
 document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.querySelectorAll('#moSw button').forEach(y=>y.classList.toggle('on',y===x)));   // 시안: 월 선택은 표시만
-function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
+function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum(); if(window.fsFit) fsFit();
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
   if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
 function togFull(){ const d=document, el=d.documentElement, on=d.fullscreenElement||d.webkitFullscreenElement; try{ if(on) (d.exitFullscreen||d.webkitExitFullscreen).call(d); else { const r=(el.requestFullscreen||el.webkitRequestFullscreen); if(r){ const p=r.call(el); if(p&&p.catch) p.catch(()=>{}); } } }catch(e){} }   // 요약을 보고 있을 때 요약을 한 번 더 누르면 전체화면 켜기/끄기 (끄기: 다시 누르기 또는 ESC)
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>{ if(x.dataset.v==='sum'&&VIEW==='sum') togFull(); else setView(x.dataset.v); });
-(()=>{ const b=document.querySelector('.nav button[data-v="sum"]'); if(!b) return; const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement; b.title=on?'한 번 더 누르면 전체화면 끄기 (ESC도 됨)':'요약 화면에서 한 번 더 누르면 전체화면'; const h=document.documentElement; h.classList.toggle('fs',!!on); document.body.style.zoom = on && innerWidth > 1240 ? Math.floor(innerWidth / 1240 * 100) / 100 : ''; };   // 전체화면: 메뉴 숨기고 화면 폭에 맞게 비율 그대로 확대
-  addEventListener('resize', t); t(); document.addEventListener('fullscreenchange',t); document.addEventListener('webkitfullscreenchange',t); })();
+(()=>{ const b=document.querySelector('.nav button[data-v="sum"]'); if(!b) return;
+  // 전체화면: 메뉴 숨기고 비율 그대로 확대. 요약은 '아래 끝 = 유선 추이 박스 윗선'이 되게 맞춤(모니터 크기와 상관없이 같은 범위), 다른 화면은 폭에 맞춤
+  const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement, B=document.documentElement; b.title=on?'전체화면 끄기: ESC':'요약 화면에서 한 번 더 누르면 전체화면';
+    document.documentElement.classList.toggle('fs',!!on); if(!on){ B.style.zoom=''; return; }
+    const cur=parseFloat(B.style.zoom)||1; let z=innerWidth/1240; const tr=VIEW==='sum'&&document.getElementById('sTrW');
+    if(tr&&tr.offsetParent){ const top=(tr.getBoundingClientRect().top+scrollY)/cur+3; z=Math.min(z,innerHeight/top); }
+    z=Math.floor(z*1000)/1000; if(Math.abs(z-cur)>0.002) B.style.zoom=z; };
+  window.fsFit=t; addEventListener('resize', t); t(); document.addEventListener('fullscreenchange',()=>{ t(); scrollTo(0,0); }); document.addEventListener('webkitfullscreenchange',t);
+  const dw=document.querySelector('#vS .dw'); if(dw&&window.ResizeObserver) new ResizeObserver(()=>{ if(document.documentElement.classList.contains('fs')) t(); }).observe(dw); })();
 // 스크롤해서 제목 옆 개통/접수가 상단 메뉴 뒤로 가면 메뉴 가운데에 같은 버튼 표시 (2026-12-11)
 (() => { const F = document.getElementById('hbsF'), hd = document.querySelector('header.top'); if (!F) return;
   const H1 = { vu: 'hH1', uit: 'uH1', sum: 'sH1' };
