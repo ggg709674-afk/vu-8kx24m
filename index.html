@@ -53,7 +53,7 @@ button{font:inherit;color:inherit}
 .nav button.on{color:var(--topInk);font-weight:700}
 .nav button.on:after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--topInk);border-radius:2px}
 [data-theme="c"] .nav button.on:after{background:var(--lime)}
-.tr{margin-left:auto;display:flex;align-items:center;gap:6px}.stk{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13.5px;font-weight:650;color:var(--ink2);cursor:pointer;font-family:inherit}.tsep{width:1px;height:20px;background:var(--line);margin:0 6px}.hseg{display:flex;gap:2px;background:#F2F4F6;border-radius:9px;padding:3px}.hseg button{border:0;background:none;height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:650;color:#8B95A1;cursor:pointer;font-family:inherit}.hseg button.on{background:#fff;color:#191F28;box-shadow:0 1px 2px rgba(0,0,0,.08)}#bsSw button.on{color:#1B64DA}.stk:hover{border-color:#B0B8C1;color:var(--ink)}.stk svg{color:#6B7684}
+.tr{margin-left:auto;display:flex;align-items:center;gap:6px}.stk{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13.5px;font-weight:650;color:var(--ink2);cursor:pointer;font-family:inherit}.tsep{width:1px;height:20px;background:var(--line);margin:0 6px}.hseg{display:flex;gap:2px;background:#F2F4F6;border-radius:9px;padding:3px}.hseg button{border:0;background:none;height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:650;color:#8B95A1;cursor:pointer;font-family:inherit}.hseg button.on{background:#fff;color:#191F28;box-shadow:0 1px 2px rgba(0,0,0,.08)}#bsSw button.on{color:#1B64DA}.stk:hover{border-color:#B0B8C1;color:var(--ink)}#fsOff{margin-left:0!important}.stk svg{color:#6B7684}
 .ib{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--mute);cursor:pointer}
 [data-theme="c"] .ib{border-color:#334155;color:#CBD5E1}
 .ib:hover{color:var(--topInk)}
@@ -736,6 +736,7 @@ html.boot body>#vuLock{visibility:visible}
   <div class="tr">
     <div class="hseg a3only" id="bsSw"><button data-b="open" class="on">개통 기준</button><button data-b="rc">접수 기준</button></div>
     <div class="hseg" id="moSw"><button class="on">12월</button><button>11월</button><button>10월</button></div>
+        <button class="stk" id="fsOff" hidden title="전체화면 끄기 (ESC도 됨)" onclick="togFull()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></svg>전체화면 끄기</button>
         <button class="stk" id="stkBtn" title="재고현황" onclick="setView('stk')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>재고현황</button>
   </div>
 </div></header>
@@ -1652,7 +1653,7 @@ function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.c
   if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
 function togFull(){ const d=document, el=d.documentElement, on=d.fullscreenElement||d.webkitFullscreenElement; try{ if(on) (d.exitFullscreen||d.webkitExitFullscreen).call(d); else { const r=(el.requestFullscreen||el.webkitRequestFullscreen); if(r){ const p=r.call(el); if(p&&p.catch) p.catch(()=>{}); } } }catch(e){} }   // 요약을 보고 있을 때 요약을 한 번 더 누르면 전체화면 켜기/끄기 (끄기: 다시 누르기 또는 ESC)
 document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>{ if(x.dataset.v==='sum'&&VIEW==='sum') togFull(); else setView(x.dataset.v); });
-(()=>{ const b=document.querySelector('.nav button[data-v="sum"]'); if(!b) return; const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement; b.title=on?'한 번 더 누르면 전체화면 끄기 (ESC도 됨)':'요약 화면에서 한 번 더 누르면 전체화면'; }; t(); document.addEventListener('fullscreenchange',t); document.addEventListener('webkitfullscreenchange',t); })();
+(()=>{ const b=document.querySelector('.nav button[data-v="sum"]'); if(!b) return; const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement; b.title=on?'한 번 더 누르면 전체화면 끄기 (ESC도 됨)':'요약 화면에서 한 번 더 누르면 전체화면'; const o=document.getElementById('fsOff'); if(o) o.hidden=!on; }; t(); document.addEventListener('fullscreenchange',t); document.addEventListener('webkitfullscreenchange',t); })();
 // 스크롤해서 제목 옆 개통/접수가 상단 메뉴 뒤로 가면 메뉴 가운데에 같은 버튼 표시 (2026-12-11)
 (() => { const F = document.getElementById('hbsF'), hd = document.querySelector('header.top'); if (!F) return;
   const H1 = { vu: 'hH1', uit: 'uH1', sum: 'sH1' };
