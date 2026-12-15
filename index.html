@@ -639,7 +639,7 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 .s-more:hover{background:#E5E8EB}
 /* 요약 하단 개통·접수 추이 (2026-12-15) */
 .str .s-h{align-items:center}.str .lg{margin-left:auto;display:flex;gap:16px;font-size:12.5px;color:#6B7684;white-space:nowrap}.str .lg span{display:inline-flex;align-items:center;gap:6px}.str .lg i{width:14px;height:3px;border-radius:2px}.str .lg b{color:#191F28;font-variant-numeric:tabular-nums}
-.str .trw{overflow-x:auto;-webkit-overflow-scrolling:touch}.str .trw svg{display:block;width:100%}
+.str .trw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}.str .trw svg{display:block;width:100%}
 .str .trin{position:relative}.str .ttp{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid #E5E8EB;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.10);padding:10px 12px;font-size:12.5px;color:#4E5968;min-width:150px;font-variant-numeric:tabular-nums}.str .ttp .d{font-weight:800;color:#191F28;margin-bottom:6px}.str .ttp .r{display:flex;align-items:center;gap:6px;line-height:1.7}.str .ttp .r i{width:10px;height:3px;border-radius:2px}.str .ttp .r b{margin-left:auto;padding-left:14px;color:#191F28;font-size:13.5px}.str .ttp .k{margin-top:6px;padding-top:6px;border-top:1px solid #F2F4F6;font-size:11.5px;color:#8B95A1;white-space:nowrap}
 @media (max-width:640px){.str .s-h{flex-direction:column;align-items:flex-start;gap:6px}.str .lg{margin-left:0}}
 @media (max-width:980px){.sgo{grid-template-columns:1fr}.srow{grid-template-columns:1fr}}
@@ -1754,9 +1754,9 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
     if (i < 0 || i >= T.n || e.clientY < r.top || e.clientY > r.bottom) { tp.hidden = true; svg.querySelector('.tg').setAttribute('opacity', 0); return; }
     const d = i + 1, wd = WD[new Date(YR, MO - 1, d).getDay()], ln = svg.querySelector('.tg'); ln.setAttribute('x1', T.x(i)); ln.setAttribute('x2', T.x(i)); ln.setAttribute('opacity', .35);
     tp.innerHTML = `<div class="d">${MO}/${d} (${wd})${d === T.n ? ' · 오늘' : ''}</div><div class="r"><i style="background:#3182F6"></i>개통<b>${fmt(T.o[i])}</b></div><div class="r"><i style="background:#9CC3FA"></i>접수<b>${fmt(T.c[i])}</b></div><div class="k">${d === 1 ? '1일' : '1일~' + d + '일'} 누적 · 개통 ${fmt(T.co[i])} · 접수 ${fmt(T.cc[i])}</div>`;
-    tp.hidden = false; const pr = tp.parentNode.getBoundingClientRect(), px = T.x(i) / T.W * r.width + (r.left - pr.left), w = tp.offsetWidth;
+    tp.hidden = false; tp.style.left = '0px'; tp.style.top = '0px'; const pr = tp.parentNode.getBoundingClientRect(), px = T.x(i) / T.W * r.width + (r.left - pr.left), w = tp.offsetWidth;
     const vr = box.querySelector('.trw').getBoundingClientRect(), lo = vr.left - pr.left + 4, hi = vr.right - pr.left - w - 4;   // 보이는 범위 안에
-    let lx = px + 14 + w > vr.right - pr.left ? px - 14 - w : px + 14; tp.style.left = Math.max(lo, Math.min(hi, lx)) + 'px'; tp.style.top = Math.max(4, e.clientY - pr.top - tp.offsetHeight / 2) + 'px'; };
+    let lx = px + 14 + w > vr.right - pr.left ? px - 14 - w : px + 14; tp.style.left = Math.max(lo, Math.min(hi, lx)) + 'px'; tp.style.top = Math.max(4, Math.min(pr.height - tp.offsetHeight - 4, e.clientY - pr.top - tp.offsetHeight / 2)) + 'px'; };   // 아래로 넘치면 스크롤 생김 → 안쪽에 가둠
   document.addEventListener('pointermove', show); document.addEventListener('pointerdown', show);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (VIEW === 'sum' && window.LV) renderSum(); }, 200); });
   document.addEventListener('pointerleave', () => document.querySelectorAll('.str .ttp').forEach(tp => tp.hidden = true));
