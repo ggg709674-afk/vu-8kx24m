@@ -1650,7 +1650,9 @@ document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.quer
 function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum();
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
   if(v==='stk'&&window.kShow) window.kShow(); else drawDaily(dUpto); scrollTo(0,0); if(window._hbsChk) window._hbsChk(); }
-document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>setView(x.dataset.v));
+function togFull(){ const d=document, el=d.documentElement, on=d.fullscreenElement||d.webkitFullscreenElement; try{ if(on) (d.exitFullscreen||d.webkitExitFullscreen).call(d); else { const r=(el.requestFullscreen||el.webkitRequestFullscreen); if(r){ const p=r.call(el); if(p&&p.catch) p.catch(()=>{}); } } }catch(e){} }   // 요약을 보고 있을 때 요약을 한 번 더 누르면 전체화면 켜기/끄기 (끄기: 다시 누르기 또는 ESC)
+document.querySelectorAll('.nav button[data-v]').forEach(x=>x.onclick=()=>{ if(x.dataset.v==='sum'&&VIEW==='sum') togFull(); else setView(x.dataset.v); });
+(()=>{ const b=document.querySelector('.nav button[data-v="sum"]'); if(!b) return; const t=()=>{ const on=document.fullscreenElement||document.webkitFullscreenElement; b.title=on?'한 번 더 누르면 전체화면 끄기 (ESC도 됨)':'요약 화면에서 한 번 더 누르면 전체화면'; }; t(); document.addEventListener('fullscreenchange',t); document.addEventListener('webkitfullscreenchange',t); })();
 // 스크롤해서 제목 옆 개통/접수가 상단 메뉴 뒤로 가면 메뉴 가운데에 같은 버튼 표시 (2026-12-11)
 (() => { const F = document.getElementById('hbsF'), hd = document.querySelector('header.top'); if (!F) return;
   const H1 = { vu: 'hH1', uit: 'uH1', sum: 'sH1' };
