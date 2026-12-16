@@ -1772,8 +1772,8 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   mv.innerHTML = head + `<div class="smv"><div><h3><i style="background:#E5484D"></i>증가</h3>${li('up')}</div><div><h3><i style="background:#3182F6"></i>감소</h3>${li('dn')}</div></div>
     <button class="s-more" type="button" onclick="openShopList()">판매처 실적추이 전체 보기</button>`;
 }
-// ── 전체화면(눈으로 보는 용도): 30초마다 개통↔접수, 두 번 돌면 인터넷↔유심 / 판매처 목록 위로 흐름 / 모달 열리면 멈춤 (2026-12-16) ──
-window.FA = { on: false, t0: 0, ps: 0, mk: null, sv: null, P: 30000 };
+// ── 전체화면(눈으로 보는 용도): 20초마다 개통↔접수, 두 번 돌면 인터넷↔유심 / 판매처 목록 위로 흐름 / 모달 열리면 멈춤 (2026-12-16) ──
+window.FA = { on: false, t0: 0, ps: 0, mk: null, sv: null, P: 20000 };
 (() => {
   const H = document.documentElement, mOpen = () => !!document.querySelector('.vm.on');
   const start = () => { if (FA.on) return; let mk = 'i'; try { mk = localStorage.getItem('td_movk') === 'u' ? 'u' : 'i'; } catch (e) {}
