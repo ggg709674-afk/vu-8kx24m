@@ -1517,9 +1517,8 @@ function smRender() {
   const [s30, m30] = smSum(v, smAdd(Y, -29), Y, jb), [s7, m7] = smSum(v, smAdd(Y, -6), Y, jb);
   const a30 = m30 ? null : s30 / 30, a7 = m7 ? null : s7 / 7, tr = a30 != null && a7 != null ? smPct(a7, a30) : null;
   const today = smVal(v, smIso(T), jb) || 0;
-  // 판정: 최근 7일 평균(30일 대비) + 전월 같은 기간 대비 — 둘의 평균이 ±10% 넘으면 증가/감소
-  const sc = [tr, SM.b === 'o' ? dO : dR].filter(x => x != null), avgP = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null;
-  const vd = avgP == null ? ['eq', '판단 자료 부족'] : avgP >= 10 ? ['up', `${bn} 증가 추세`] : avgP <= -10 ? ['dn', `${bn} 감소 추세`] : ['eq', `${bn} 보합`];
+  // 판정(2026-12-16 변경): 최근 7일 평균 vs 30일 평균만 — ±10% 넘으면 증가/감소, 최근 30일 SL_MIN건 미만이면 건수 적음
+  const vd = tr == null ? ['eq', '판단 자료 부족'] : s30 < SL_MIN ? ['eq', `${bn} 건수 적음`] : tr >= 10 ? ['up', `${bn} 증가 추세`] : tr <= -10 ? ['dn', `${bn} 감소 추세`] : ['eq', `${bn} 보합`];
   document.getElementById('smSub').innerHTML = `<span class="sm-v ${vd[0]}">${vd[1]}</span>`;
   // 추가 지표
   const dim = new Date(T.getFullYear(), T.getMonth() + 1, 0).getDate(), [pAll, pmA] = smSum(v, p1, pEnd, ji);
@@ -1557,7 +1556,7 @@ function smRender() {
         : `<div><div class="k">전체 중 비중(개통)</div><div class="v">${sh == null ? '-' : sh.toFixed(1) + '%'}<small>전월 같은 기간 ${psh == null ? '-' : psh.toFixed(1) + '%'}</small></div></div>`}
       <div><div class="k">접수 취소율 · 마지막 개통</div><div class="v">${cxr == null ? '-' : cxr.toFixed(1) + '%'}<small>${last == null ? '60일간 없음' : last === 0 ? '오늘 개통 있음' : last + '일 전 개통'}</small></div></div>
     </div>
-    <div class="sm-n">판정은 최근 7일 평균(30일 평균 대비)과 전월 같은 기간 대비를 함께 봐요. 둘의 평균이 ±10% 안이면 보합으로 봐요. 그래프는 1일부터 쌓은 건수예요. 파란 선이 회색 선보다 위에 있으면 지난달보다 앞서는 중이에요. 월말 예상은 요일(일요일·공휴일 0)과 최근 평일 5일 접수 속도를 반영해요. 접수 예상은 앞으로 더 빠질 취소(전월 최종 취소율 기준)를 뺀 값이에요. 개통 예상은 접수 후 개통까지 ${PJ_LAG[SM.k]}영업일 걸린다고 보고, 전월 개통률(접수 대비)을 곱해요.</div>`;
+    <div class="sm-n">판정은 최근 7일 하루 평균을 30일 하루 평균과 비교해요. ±10% 안이면 보합, 최근 30일 ${SL_MIN}건 미만이면 건수 적음으로 봐요(어제까지 기준). 그래프는 1일부터 쌓은 건수예요. 파란 선이 회색 선보다 위에 있으면 지난달보다 앞서는 중이에요. 월말 예상은 요일(일요일·공휴일 0)과 최근 평일 5일 접수 속도를 반영해요. 접수 예상은 앞으로 더 빠질 취소(전월 최종 취소율 기준)를 뺀 값이에요. 개통 예상은 접수 후 개통까지 ${PJ_LAG[SM.k]}영업일 걸린다고 보고, 전월 개통률(접수 대비)을 곱해요.</div>`;
   document.querySelectorAll('#smK button').forEach(b => b.onclick = () => { SM.k = b.dataset.k; smRender(); });
   document.querySelectorAll('#smB button').forEach(b => b.onclick = () => { SM.b = b.dataset.b; smRender(); });
 }
@@ -1570,7 +1569,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && SM.v) clos
 
 // ── 전체 판매처 실적추이(한눈에 보기) — 줄 누르면 업체 상세 팝업 (2026-12-10) ──
 const SL = { open: false, k: 'i', b: 'o', few: false };
-const SL_MIN = 5;   // 비교 기준 건수(전월 같은 기간) 미만이면 판정 대신 '건수 적음'
+const SL_MIN = 10;   // 추세 판정: 최근 30일 이 건수 미만이면 '건수 적음'
+const SL_MIN_M = 5;   // 전체 보기 전월 대비: 전월 같은 기간 이 건수 미만이면 % 대신 건수 차이
 function slStat(v, k, b) {
   const [ji, jr] = k === 'i' ? [0, 2] : [1, 3], jb = b === 'o' ? ji : jr;
   const T = new Date(), Y = smAdd(T, -1), m1 = new Date(T.getFullYear(), T.getMonth(), 1), upto = T.getDate() === 1 ? T : Y, D = upto.getDate();
@@ -1579,14 +1579,13 @@ function slStat(v, k, b) {
   const [s30, m30] = smSum(v, smAdd(Y, -29), Y, jb), [s7, m7] = smSum(v, smAdd(Y, -6), Y, jb);
   const a30 = m30 ? null : s30 / 30, a7 = m7 ? null : s7 / 7;
   const dM = pm ? null : smPct(mo, po), tr = a30 != null && a7 != null ? smPct(a7, a30) : null;
-  const sc = [tr, dM].filter(x => x != null), avgP = sc.length ? sc.reduce((a, c) => a + c, 0) / sc.length : null;
-  const few = pm ? s30 < SL_MIN : po < SL_MIN;
-  const vd = few ? 'few' : avgP == null ? 'na' : avgP >= 10 ? 'up' : avgP <= -10 ? 'dn' : 'eq';
+  const fewM = pm || po < SL_MIN_M;   // 전월 대비 % 흔들림(전체 보기 표시용)
+  const vd = tr == null ? 'na' : s30 < SL_MIN ? 'few' : tr >= 10 ? 'up' : tr <= -10 ? 'dn' : 'eq';   // 증가·감소 = 7일 vs 30일 평균만(2026-12-16)
   let last = null; for (let i = 0; i < 60; i++) { const x = smVal(v, smIso(smAdd(T, -i)), ji); if (x == null) break; if (x > 0) { last = i; break; } }
   const sp = []; for (let i = 29; i >= 0; i--) {   // 30일 7일평균선(작은 추이)
     let s = 0, ok = true; for (let j = 0; j < 7; j++) { const x = smVal(v, smIso(smAdd(Y, -i - j)), jb); if (x == null) { ok = false; break; } s += x; }
     sp.push(ok ? s / 7 : null); }
-  return { v, mo, po: pm ? null : po, dM, a7, a30, tr, avgP, vd, last, sp, D, today: smVal(v, smIso(T), jb) || 0 };
+  return { v, mo, po: pm ? null : po, dM, a7, a30, tr, s30, fewM, vd, last, sp, D, today: smVal(v, smIso(T), jb) || 0 };
 }
 const SL_VD = { up: ['up', '증가'], dn: ['dn', '감소'], eq: ['eq', '보합'], few: ['fw', '건수 적음'], na: ['fw', '자료 부족'] };
 function slSpark(sp, vd, w, h) {   // 7일 평균선을 부드러운 곡선 + 옅은 면 + 끝점으로
@@ -1616,21 +1615,21 @@ function slRender() {
   const bn = SL.b === 'o' ? '개통' : '접수', kn = SL.k === 'i' ? '인터넷' : '유심';
   const pct = p => p == null ? '<span class="sl-nx">-</span>' : `<b class="${smCls(p)}">${smTxt(p)}</b>`;
   const lastT = x => x.last == null ? '<span class="wn">60일+</span>' : x.last === 0 ? '오늘' : x.last >= 7 ? `<span class="wn">${x.last}일 전</span>` : `${x.last}일 전`;
-  const row = (x, cls) => { const fw = x.vd === 'few' || x.vd === 'na';  /* 전월 같은 기간 5건 미만 = 퍼센트 흔들림 → 숫자만 */ return `<div class="sl-r${cls || ''}" data-v="${x.v === '*' ? '*' : esc(x.v)}">
+  const row = (x, cls) => { const fw = x.fewM || x.dM == null;  /* 전월 같은 기간 5건 미만 = 퍼센트 흔들림 → 숫자만 */ return `<div class="sl-r${cls || ''}" data-v="${x.v === '*' ? '*' : esc(x.v)}">
       <span class="n">${x.v === '*' ? '전체' : esc(x.v)}<small>마지막 개통 ${lastT(x)}</small></span>
       <span class="num">${fmt(x.mo)}<small>전월 ${x.po == null ? '-' : fmt(x.po)}</small></span>
       <span class="num big">${fw ? (x.po == null ? '<span class="sl-nx">-</span>' : (d => d === 0 ? '<span class="sl-nx">0</span>' : `<b class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}건</b>`)(x.mo - x.po)) : pct(x.dM)}</span>
       <span class="num">${x.a7 == null ? '-' : smF1(x.a7)}<small>${fw ? '30일 평균 ' + (x.a30 == null ? '-' : smF1(x.a30)) : `30일 평균 대비 ${x.tr == null ? '-' : `<b class="${smCls(x.tr)}">${smTxt(x.tr)}</b>`}`}</small></span>
-      <span class="sp">${x.sp && x.sp.some(n => n) ? slSpark(x.sp, fw || x.dM == null ? 'eq' : smCls(x.dM), innerWidth <= 640 ? 72 : 150, innerWidth <= 640 ? 28 : 34) : '<span class="sl-nx">-</span>'}</span></div>`; };
+      <span class="sp">${x.sp && x.sp.some(n => n) ? slSpark(x.sp, x.vd, innerWidth <= 640 ? 72 : 150, innerWidth <= 640 ? 28 : 34) : '<span class="sl-nx">-</span>'}</span></div>`; };
   document.getElementById('slSub').textContent = `${T.getMonth() + 1}월 1~${tot.D}일 기준 · ${all.length}곳`;
   body.innerHTML = `<div class="sm-bar"><div class="sm-seg" id="slK"><button data-k="i" class="${SL.k === 'i' ? 'on' : ''}">인터넷</button><button data-k="u" class="${SL.k === 'u' ? 'on' : ''}">유심</button></div>
       <div class="sm-seg" id="slB"><button data-b="o" class="${SL.b === 'o' ? 'on' : ''}">개통</button><button data-b="r" class="${SL.b === 'r' ? 'on' : ''}">접수</button></div></div>
     <div class="sl-t"><div class="sl-r sl-h"><span class="n">판매처</span><span class="num">이번달</span><span class="num">전월 대비</span><span class="num">최근 7일 평균</span><span class="sp">30일 추이</span></div>
       ${row(tot, ' tot')}
-      ${G.on.map(x => row(x, (x.vd === 'few' || x.vd === 'na') ? ' few' : '')).join('')}
+      ${G.on.map(x => row(x, (x.fewM || x.dM == null) ? ' few' : '')).join('')}
       ${G.zero.length ? `<button class="sl-more" id="slMore">${SL.few ? '접기' : `이번달·전월 모두 0건인 판매처 ${G.zero.length}곳 보기`}</button>${SL.few ? G.zero.map(x => row(x, ' few')).join('') : ''}` : ''}
     </div>
-    <div class="sm-n">${kn} ${bn} 기준, 이번달 많은 순. 전월 대비는 이번달 1일~어제와 전월 같은 기간을 비교해요. 전월 같은 기간이 ${SL_MIN}건 미만이면 퍼센트가 크게 흔들려서 건수 차이로 보여줘요(추이선은 회색). 추이선은 7일 평균이에요. 줄을 누르면 업체 상세가 열려요.</div>`;
+    <div class="sm-n">${kn} ${bn} 기준, 이번달 많은 순. 전월 대비는 이번달 1일~어제와 전월 같은 기간을 비교해요. 전월 같은 기간이 ${SL_MIN_M}건 미만이면 퍼센트가 크게 흔들려서 건수 차이로 보여줘요. 추이선은 7일 평균이고, 색은 최근 7일 평균이 30일 평균보다 10% 넘게 높으면 빨강·낮으면 파랑이에요. 줄을 누르면 업체 상세가 열려요.</div>`;
   body.querySelectorAll('#slK button').forEach(x => x.onclick = () => { SL.k = x.dataset.k; slRender(); });
   body.querySelectorAll('#slB button').forEach(x => x.onclick = () => { SL.b = x.dataset.b; slRender(); });
   const mo = body.querySelector('#slMore'); if (mo) mo.onclick = () => { SL.few = !SL.few; slRender(); };
@@ -1758,16 +1757,16 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   // 판매처 움직임
   const T = new Date(), cur = window.WVALL && WVALL[smIso(T).slice(0, 7)], mv = document.getElementById('sMov');
   let MK = 'i'; try { MK = localStorage.getItem('td_movk') === 'u' ? 'u' : 'i'; } catch (e) {} if (window.FA && FA.mk) MK = FA.mk;   // 전체화면 자동 전환 중엔 저장값 대신 그때 탭   // 인터넷/유심 탭(고른 것 기억)
-  const head = `<div class="s-h"><h2>판매처 실적 변동</h2><span class="m">${rc ? '유효접수' : '개통'} 기준 · 최근 추이 및 전월 동기 대비</span><div class="sm-seg mvk" id="mvK"><button data-k="i" class="${MK === 'i' ? 'on' : ''}">인터넷</button><button data-k="u" class="${MK === 'u' ? 'on' : ''}">유심</button></div></div>`;
+  const head = `<div class="s-h"><h2>판매처 실적 변동</h2><span class="m">${rc ? '유효접수' : '개통'} 기준 · 하루 평균</span><div class="sm-seg mvk" id="mvK"><button data-k="i" class="${MK === 'i' ? 'on' : ''}">인터넷</button><button data-k="u" class="${MK === 'u' ? 'on' : ''}">유심</button></div></div>`;
   if (!cur || !cur.day) { mv.innerHTML = head + '<div class="sv0">날짜별 자료를 모으는 중이에요.</div>'; return; }
   const pm = WVALL[smIso(new Date(T.getFullYear(), T.getMonth() - 1, 1)).slice(0, 7)];
   const vs = [...new Set([...Object.keys(cur.day || {}), ...Object.keys((pm && pm.day) || {})])].filter(v => v && v !== '?');
-  const all = []; [MK].forEach(k => vs.forEach(v => { const x = slStat(v, k, b); if (x.vd === 'up' || x.vd === 'dn') all.push(Object.assign(x, { k, sc: Math.abs(x.avgP) * Math.sqrt(Math.max(x.mo, x.po || 0)) })); }));
+  const all = []; [MK].forEach(k => vs.forEach(v => { const x = slStat(v, k, b); if (x.vd === 'up' || x.vd === 'dn') all.push(Object.assign(x, { k, sc: Math.abs(x.tr) * Math.sqrt(x.s30) })); }));
   const tk = document.documentElement.classList.contains('fs');   // 전체화면: 10개까지 위로 흐르게(4줄 높이)
   const li = vd => { const a = all.filter(x => x.vd === vd).sort((p, q) => q.sc - p.sc).slice(0, tk ? 10 : 4);
-    if (tk && a.length > 4) { const rw = a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct">당월 ${fmt(x.mo)} · 전월 동기 ${x.po == null ? '-' : fmt(x.po)}</span></div>`).join('');
+    if (tk && a.length > 4) { const rw = a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct">7일 ${smF1(x.a7)} · 30일 ${smF1(x.a30)}</span></div>`).join('');
       return `<div class="tkw" data-n="${a.length}"><div class="tki">${rw}${rw}</div></div>`; }
-    return a.length ? a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct">당월 ${fmt(x.mo)} · 전월 동기 ${x.po == null ? '-' : fmt(x.po)}</span></div>`).join('')
+    return a.length ? a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct">7일 ${smF1(x.a7)} · 30일 ${smF1(x.a30)}</span></div>`).join('')
       : `<div class="sv0">${MK === 'i' ? '인터넷' : '유심'} ${vd === 'up' ? '증가' : '감소'} 판매처 없음</div>`; };
   mv.innerHTML = head + `<div class="smv"><div><h3><i style="background:#E5484D"></i>증가</h3>${li('up')}</div><div><h3><i style="background:#3182F6"></i>감소</h3>${li('dn')}</div></div>
     <button class="s-more" type="button" onclick="openShopList()">판매처 실적추이 전체 보기</button>`;
