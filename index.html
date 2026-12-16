@@ -626,7 +626,7 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 .stt>span.h{font-size:12px;font-weight:600;color:#8B95A1;padding-top:2px;padding-bottom:8px}
 .stt .up{color:#E5484D}.stt .dn{color:#3182F6}.stt .na{color:#B0B8C1;font-weight:500}.stt .sfc{color:#3182F6}
 .s-nt{margin-top:10px;font-size:12px;color:#8B95A1;line-height:1.5}
-.smv{display:grid;grid-template-columns:1fr 1fr;gap:20px}#sMov .s-h{align-items:center}#sMov .mvk{margin-left:auto}#sMov .mvk button{font-size:12.5px;padding:4px 12px}
+.smv{display:grid;grid-template-columns:1fr 1fr;gap:20px}.tkw{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)}.tki{will-change:transform}html.fs .hbs button,html.fs #mvK button{position:relative;overflow:hidden}html.fs.fa .hbs button.on::after,html.fs.fa #mvK button.on::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3182F6;opacity:.85;transform-origin:left;transform:scaleX(var(--fap,0))}html.fs.fa #mvK button.on::after{transform:scaleX(var(--fap2,0))}#sMov .s-h{align-items:center}#sMov .mvk{margin-left:auto}#sMov .mvk button{font-size:12.5px;padding:4px 12px}
 .smv h3{margin:0 0 2px;font-size:13px;font-weight:700;color:#4E5968;display:flex;gap:6px;align-items:center}.smv h3 i{width:7px;height:7px;border-radius:50%}
 .sv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid #F2F4F6;cursor:pointer;align-items:center}
 .sv:hover .nm{color:#3182F6}
@@ -1642,10 +1642,10 @@ document.getElementById('vmShops').addEventListener('click', e => { if (e.target
 // ESC: 상세가 열려 있으면 상세만 닫고, 아니면 목록 닫기 (먼저 받아서 판단)
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && SL.open && !SM.v) closeShopList(); }, true);
 
-function setBasis(b){ BASIS=b; try{ localStorage.setItem('td_basis', b); }catch(e){} document.documentElement.classList.toggle('bs-rc', b==='rc'); document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+function setBasis(b, noSave){ BASIS=b; if(!noSave) try{ localStorage.setItem('td_basis', b); }catch(e){} document.documentElement.classList.toggle('bs-rc', b==='rc'); document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
   renderGoals(); renderSections(); renderShops(); drawDaily(dUpto); renderUit(); renderSum(); if (window.feedApply) feedApply(); }
 document.querySelectorAll('.bsSw button,#bsSw button,#hbsF button').forEach(x=>x.onclick=()=>setBasis(x.dataset.b));
-document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (b && b.dataset.b !== BASIS) setBasis(b.dataset.b); });   // 제목 자리 개통/접수 탭 (2026-12-11)
+document.addEventListener('click', e => { const b = e.target.closest('.dhl h1 .hbs button'); if (!b) return; if (window.FA && FA.on) FA.t0 = performance.now(); if (b.dataset.b !== BASIS) setBasis(b.dataset.b, !!(window.FA && FA.on)); });   // 제목 자리 개통/접수 탭 (2026-12-11)
 document.querySelectorAll('#moSw button').forEach(x=>x.onclick=()=>document.querySelectorAll('#moSw button').forEach(y=>y.classList.toggle('on',y===x)));   // 시안: 월 선택은 표시만
 function setView(v){ document.querySelectorAll('.dfeed li.new').forEach(li=>li.classList.remove('new')); VIEW=v; try{ localStorage.setItem('td_view',v); }catch(e){} document.documentElement.classList.toggle('v-uit',v==='uit'); document.documentElement.classList.toggle('v-sum',v==='sum'); document.documentElement.classList.toggle('v-stk',v==='stk'); if(v==='sum') renderSum(); if(window.fsFit) fsFit();
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v)); const kb=document.getElementById('stkBtn'); if(kb) kb.classList.toggle('on',v==='stk');
@@ -1757,18 +1757,46 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   trend('sTrU', 'UIT 개통·접수 추이', '유심 · 개통=티키, 접수=워크라인 유효접수', UIT_OPEN, UIT_RC);
   // 판매처 움직임
   const T = new Date(), cur = window.WVALL && WVALL[smIso(T).slice(0, 7)], mv = document.getElementById('sMov');
-  let MK = 'i'; try { MK = localStorage.getItem('td_movk') === 'u' ? 'u' : 'i'; } catch (e) {}   // 인터넷/유심 탭(고른 것 기억)
+  let MK = 'i'; try { MK = localStorage.getItem('td_movk') === 'u' ? 'u' : 'i'; } catch (e) {} if (window.FA && FA.mk) MK = FA.mk;   // 전체화면 자동 전환 중엔 저장값 대신 그때 탭   // 인터넷/유심 탭(고른 것 기억)
   const head = `<div class="s-h"><h2>판매처 실적 변동</h2><span class="m">${rc ? '유효접수' : '개통'} 기준 · 최근 추이 및 전월 동기 대비</span><div class="sm-seg mvk" id="mvK"><button data-k="i" class="${MK === 'i' ? 'on' : ''}">인터넷</button><button data-k="u" class="${MK === 'u' ? 'on' : ''}">유심</button></div></div>`;
   if (!cur || !cur.day) { mv.innerHTML = head + '<div class="sv0">날짜별 자료를 모으는 중이에요.</div>'; return; }
   const pm = WVALL[smIso(new Date(T.getFullYear(), T.getMonth() - 1, 1)).slice(0, 7)];
   const vs = [...new Set([...Object.keys(cur.day || {}), ...Object.keys((pm && pm.day) || {})])].filter(v => v && v !== '?');
   const all = []; [MK].forEach(k => vs.forEach(v => { const x = slStat(v, k, b); if (x.vd === 'up' || x.vd === 'dn') all.push(Object.assign(x, { k, sc: Math.abs(x.avgP) * Math.sqrt(Math.max(x.mo, x.po || 0)) })); }));
-  const li = vd => { const a = all.filter(x => x.vd === vd).sort((p, q) => q.sc - p.sc).slice(0, 4);
+  const tk = document.documentElement.classList.contains('fs');   // 전체화면: 10개까지 위로 흐르게(4줄 높이)
+  const li = vd => { const a = all.filter(x => x.vd === vd).sort((p, q) => q.sc - p.sc).slice(0, tk ? 10 : 4);
+    if (tk && a.length > 4) { const rw = a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct">당월 ${fmt(x.mo)} · 전월 동기 ${x.po == null ? '-' : fmt(x.po)}</span></div>`).join('');
+      return `<div class="tkw" data-n="${a.length}"><div class="tki">${rw}${rw}</div></div>`; }
     return a.length ? a.map(x => `<div class="sv" data-v="${esc(x.v)}" data-k="${x.k}"><span class="nm">${esc(x.v)}</span><span class="sp">${slSpark(x.sp, x.vd, 76, 26)}</span><span class="ct">당월 ${fmt(x.mo)} · 전월 동기 ${x.po == null ? '-' : fmt(x.po)}</span></div>`).join('')
       : `<div class="sv0">${MK === 'i' ? '인터넷' : '유심'} ${vd === 'up' ? '증가' : '감소'} 판매처 없음</div>`; };
   mv.innerHTML = head + `<div class="smv"><div><h3><i style="background:#E5484D"></i>증가</h3>${li('up')}</div><div><h3><i style="background:#3182F6"></i>감소</h3>${li('dn')}</div></div>
     <button class="s-more" type="button" onclick="openShopList()">판매처 실적추이 전체 보기</button>`;
 }
+// ── 전체화면(눈으로 보는 용도): 30초마다 개통↔접수, 두 번 돌면 인터넷↔유심 / 판매처 목록 위로 흐름 / 모달 열리면 멈춤 (2026-12-16) ──
+window.FA = { on: false, t0: 0, ps: 0, mk: null, sv: null, P: 30000 };
+(() => {
+  const H = document.documentElement, mOpen = () => !!document.querySelector('.vm.on');
+  const start = () => { if (FA.on) return; let mk = 'i'; try { mk = localStorage.getItem('td_movk') === 'u' ? 'u' : 'i'; } catch (e) {}
+    FA.on = true; FA.sv = { b: BASIS, mk }; FA.mk = mk; FA.t0 = performance.now(); FA.ps = 0; H.classList.add('fa'); if (VIEW === 'sum') renderSum(); };
+  const stop = () => { if (!FA.on) return; FA.on = false; FA.mk = null; H.classList.remove('fa'); H.style.removeProperty('--fap'); H.style.removeProperty('--fap2');
+    const b = FA.sv && FA.sv.b; FA.sv = null; if (b && b !== BASIS) setBasis(b, true); else if (VIEW === 'sum') renderSum(); };   // 끄면 원래 보던 기준·탭으로
+  document.addEventListener('fullscreenchange', () => (document.fullscreenElement ? start() : stop()));
+  const TK = { off: [0, 0], last: 0 }, SPD = 16;   // 판매처 목록 흐름 속도(px/초)
+  const loop = now => { requestAnimationFrame(loop);
+    const dt = TK.last ? Math.min(100, now - TK.last) : 0; TK.last = now;
+    if (!FA.on || VIEW !== 'sum') return;
+    const paused = mOpen();
+    if (paused) { FA.t0 += dt; } else if (now - FA.t0 >= FA.P) {   // 전환
+      FA.t0 = now; if (BASIS === 'open') setBasis('rc', true); else { FA.mk = FA.mk === 'u' ? 'i' : 'u'; setBasis('open', true); } }
+    const p = Math.max(0, Math.min(1, (now - FA.t0) / FA.P)); H.style.setProperty('--fap', p.toFixed(4)); H.style.setProperty('--fap2', ((BASIS === 'rc' ? 1 : 0) + p) / 2);
+    document.querySelectorAll('#sMov .smv > div').forEach((col, i) => { const w = col.querySelector('.tkw'); if (!w) return; const it = w.firstElementChild, rows = it.children, n = +w.dataset.n; if (!rows.length) return;
+      if (!w.style.height) { let h = 0; for (let k = 0; k < 4; k++) h += rows[k].offsetHeight; w.style.height = h + 'px'; }
+      const loopH = rows[n].offsetTop - rows[0].offsetTop; if (!loopH) return;
+      if (!paused && !w.matches(':hover')) TK.off[i] = (TK.off[i] + SPD * dt / 1000) % loopH;
+      it.style.transform = `translateY(${-TK.off[i].toFixed(2)}px)`; });
+  };
+  requestAnimationFrame(loop);
+})();
 (() => {   // 추이 차트 툴팁 — 날짜별 수량 + 그날까지 누적
   const WD = '일월화수목금토';
   const show = e => { const box = e.target.closest && e.target.closest('.str'); document.querySelectorAll('.str .ttp').forEach(tp => { if (!box || !box.contains(tp)) { tp.hidden = true; const l = tp.parentNode.querySelector('.tg'); if (l) l.setAttribute('opacity', 0); } });
@@ -1785,7 +1813,7 @@ function renderSum() { const L = window.LV; if (!L || !document.getElementById('
   document.addEventListener('pointerleave', () => document.querySelectorAll('.str .ttp').forEach(tp => tp.hidden = true));
 })();
 document.addEventListener('click', e => { const t = e.target.closest('#vS [data-go]'); if (t) { if (!document.documentElement.classList.contains('fs')) setView(t.dataset.go); return; }   // 전체화면 중엔 다른 화면으로 이동 안 함(메뉴가 숨겨져 돌아올 길 없음)
-  const mk = e.target.closest('#mvK button[data-k]'); if (mk) { try { localStorage.setItem('td_movk', mk.dataset.k); } catch (_) {} renderSum(); return; }   // 판매처 실적 변동 인터넷/유심 탭
+  const mk = e.target.closest('#mvK button[data-k]'); if (mk) { if (window.FA && FA.on) { FA.mk = mk.dataset.k; FA.t0 = performance.now(); } else try { localStorage.setItem('td_movk', mk.dataset.k); } catch (_) {} renderSum(); return; }   // 판매처 실적 변동 인터넷/유심 탭
   const v = e.target.closest('#vS .sv'); if (v) openShopModal(v.dataset.v, v.dataset.k, BASIS === 'rc' ? 'r' : 'o'); });
 
 
