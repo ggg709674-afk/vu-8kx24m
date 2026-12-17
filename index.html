@@ -2218,7 +2218,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
     const el = document.createElement('div'); el.id = 'cdPop';
     el.innerHTML = `<div class="cdh"><button type="button" data-cm="${pm}" ${hasP ? '' : 'disabled'}>&lsaquo;</button><b>${y}년 ${m}월</b><button type="button" data-cm="${nm}" ${hasN ? '' : 'disabled'}>&rsaquo;</button></div>
       <div class="cdg"><i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>${cells}</div>
-      <div class="cdf">${(CDAYS || []).length ? '마감 기록이 있는 날만 고를 수 있어요 · 오늘 = 실시간' : '아직 저장된 마감이 없어요. 오늘 밤 마감부터 쌓여요.'}</div>`;
+      <div class="cdf">${(CDAYS || []).length ? '마감 기록이 있는 날만 고를 수 있어요.<br>오늘을 누르면 실시간으로 돌아와요.' : '아직 저장된 마감이 없어요. 오늘 밤 마감부터 쌓여요.'}</div>`;
     document.body.appendChild(el);
     const r = btn.getBoundingClientRect(), Z = (parseFloat(getComputedStyle(document.documentElement).zoom) || 1);
     el.style.left = Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.left / Z)) + window.scrollX + 'px'; el.style.top = r.bottom / Z + window.scrollY + 6 + 'px';
