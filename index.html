@@ -2002,7 +2002,7 @@ const q = location.hash.slice(1); setTheme(['a','c','d','e','f','g1','g2','g3','
   renderGoals = function () { _rg(); if (!LV) return; const rc = BASIS === 'rc', L = LV, S = L.S;
     const tW = rc ? L.tRc.W : L.tOpen.W, tT = rc ? L.tRc.T : L.tOpen.T;
     document.getElementById('vTd').innerHTML = `<div><div class="k">${window.CLOSE ? '그날' : '오늘'} 개통 <em class="ku">세트</em></div><div class="v up">+${L.setT.open}</div><div class="s">인터넷 ${L.tOpen.W} · TV ${L.tOpen.T}</div></div>
-      <div${L.tkRc ? ` title="워크라인 접수 기준(취소·반송 제외) · 지금 티키에 입력된 청약은 인터넷 ${L.tkRc.W} · TV ${L.tkRc.T}"` : ''}><div class="k">${window.CLOSE ? '그날' : '오늘'} 접수 <em class="ku">세트</em></div><div class="v up">+${L.setT.rc}</div><div class="s">인터넷 ${L.tRc.W} · TV ${L.tRc.T}</div></div>
+      <div${L.tkRc ? ` title="워크라인 접수 기준(취소·반송 제외) · 지금 티키에 입력된 청약은 인터넷 ${L.tkRc.W} · TV ${L.tkRc.T}"` : ''}><div class="k">${window.CLOSE ? '그날' : '오늘'} 유효접수 <em class="ku">세트</em></div><div class="v up">+${L.setT.rc}</div><div class="s">인터넷 ${L.tRc.W} · TV ${L.tRc.T}</div></div>
       <div id="tdMon">${rc ? `<div class="k">이번 달 접수 <em class="ku">세트</em></div><div class="v">${fmt(L.setT.mRc)}</div><div class="s">인터넷 ${fmt(S(L.rc.i))} · TV ${fmt(S(L.rc.t))}</div>`
                            : `<div class="k">이번 달 개통 <em class="ku">세트</em></div><div class="v">${fmt(L.setT.mOpen)}</div><div class="s">인터넷 ${fmt(S(L.op.i))} · TV ${fmt(S(L.op.t))}</div>`}</div>`; };
   const _rs = renderSections;
