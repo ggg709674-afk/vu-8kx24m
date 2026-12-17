@@ -247,7 +247,7 @@ html.mode-g .drow2>.dtl{grid-column:span 2}
 
 html.mode-g .dfeed{display:block}
 html.mode-g .a1only{display:none}
-.a2only{display:none}.dragc{touch-action:pan-y;user-select:none;cursor:grab}.dragc.on{cursor:grabbing}.dgo .a3v{display:none}html.mode-a3 .dgo .a2v{display:none}html.mode-a3 .dgo .a3v{display:block}.dg3 .r3{display:flex;align-items:center;gap:18px}.dg3 .r3 svg{flex:none}.dg3 .tx{min-width:0;flex:1;text-align:left}.dg3 .bgv{justify-content:flex-start}.dg3 .n{font-size:13.5px;font-weight:650;color:#4E5968}.dg3 .n small{font-size:12.5px;font-weight:500;color:#8B95A1;margin-left:6px}.dg3 .bgv{display:flex;align-items:baseline;gap:0;margin-top:4px}.dg3 .bgv b{font-size:26px;font-weight:800;letter-spacing:-.035em;color:#191F28;font-variant-numeric:tabular-nums}.dg3 .bgv b.y{color:#3182F6}.dg3 .bgv .gl{align-self:center;border-left:1px solid #D1D6DB;padding-left:10px;margin-left:10px;line-height:18px;font-size:15px;font-weight:700;color:#8B95A1}.dg3 .bgv .gl em{font-style:normal;font-size:12px;font-weight:600;margin-right:3px}.dg3 .f{font-size:12.5px;color:#6B7684;margin-top:4px}
+.a2only{display:none}.dragc{touch-action:pan-y;user-select:none;cursor:grab}.dragc.on{cursor:grabbing}.smdg{touch-action:pan-y;user-select:none;cursor:grab}.smdg.on{cursor:grabbing}.dgo .a3v{display:none}html.mode-a3 .dgo .a2v{display:none}html.mode-a3 .dgo .a3v{display:block}.dg3 .r3{display:flex;align-items:center;gap:18px}.dg3 .r3 svg{flex:none}.dg3 .tx{min-width:0;flex:1;text-align:left}.dg3 .bgv{justify-content:flex-start}.dg3 .n{font-size:13.5px;font-weight:650;color:#4E5968}.dg3 .n small{font-size:12.5px;font-weight:500;color:#8B95A1;margin-left:6px}.dg3 .bgv{display:flex;align-items:baseline;gap:0;margin-top:4px}.dg3 .bgv b{font-size:26px;font-weight:800;letter-spacing:-.035em;color:#191F28;font-variant-numeric:tabular-nums}.dg3 .bgv b.y{color:#3182F6}.dg3 .bgv .gl{align-self:center;border-left:1px solid #D1D6DB;padding-left:10px;margin-left:10px;line-height:18px;font-size:15px;font-weight:700;color:#8B95A1}.dg3 .bgv .gl em{font-style:normal;font-size:12px;font-weight:600;margin-right:3px}.dg3 .f{font-size:12.5px;color:#6B7684;margin-top:4px}
 html.mode-g .a2only{display:block}
 .dfeed .fh{display:flex;align-items:center;gap:8px;font-size:15px}
 .dfeed .fh b{font-weight:750}
@@ -998,7 +998,7 @@ function dailySvg(Wd, upto, full, vw, arr){   // arr = 직접 넘긴 일별 숫�
     const thin=arr&&bw<18, lab=!thin||td||d===1||d%5===0;   // 좁은 화면(판매처 상세 휴대폰): 숫자·날짜는 띄엄띄엄
     if(!thin||td) bars+=`<text x="${x+w/2}" y="${y(v)-7}" text-anchor="middle" font-size="12" font-weight="${td?800:650}" fill="${td?'#191F28':'#6B7684'}" stroke="#fff" stroke-width="4" paint-order="stroke">${v}</text>`;
     else bars+=`<title>${MO}/${d} ${v}건</title>`;
-    if(lab) bars+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11.5" font-weight="${td?700:500}" fill="${td?'#3182F6':we?'#B0B8C1':'#6B7684'}">${td?'오늘':(full&&i>0?d:(arr?d:MO+'/'+d))}</text>`;
+    if(lab) bars+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11.5" font-weight="${td?700:500}" fill="${td?'#3182F6':we?'#B0B8C1':'#6B7684'}">${td?'오늘':(full&&i>0?d:(arr&&full?d:MO+'/'+d))}</text>`;
   });
   g+=`<clipPath id="${cid}"><rect x="${L}" y="0" width="${tw}" height="${H}"/></clipPath><g clip-path="url(#${cid})"><g class="strip">${bars}</g></g>`;
   g+=`<line x1="${L}" x2="${W-R+6}" y1="${y(avg)}" y2="${y(avg)}" stroke="#191F28" stroke-dasharray="3 4" stroke-width="1.2" opacity=".45"/>`;
@@ -1514,7 +1514,24 @@ function smCum(v, j, mob, projIn) {   // 1일부터 누적: 이번달(오늘까�
 function smDaily(v, j, mob) {   // 일자별 막대 — 대시보드 '일자별' 차트와 같은 모양(dailySvg)
   const T = NOWD(), td = T.getDate(), a = [];
   for (let d = 1; d <= td; d++) a.push(smVal(v, smIso(new Date(T.getFullYear(), T.getMonth(), d)), j) || 0);
-  return dailySvg(mob ? 440 : 800, td, true, 'shop', a);
+  const W = matchMedia('(max-width:640px)').matches ? 440 : 800;   // 메인 '일자별'과 같은 폭·창 크기·드래그(2026-12-17)
+  return `<div class="smdg" data-w="${W}" data-n="${td}">${dailySvg(W, td, false, 'shop', a)}</div>`;
+}
+function smDragInit() {   // 메인 일자별 드래그와 같은 방식 — 판매처 상세 차트 전용 위치값
+  const el = document.querySelector('#vmShop .smdg'); if (!el) return;
+  const W = +el.dataset.w, n = +el.dataset.n, bw = slotOf(W), mp = Math.max(0, n - WIN), st = el.querySelector('.strip'), th = el.querySelector('.thumb');
+  let pos = mp, dr = null;
+  const place = an => { const tr = an ? 'transform .35s cubic-bezier(.2,.8,.2,1)' : 'none';
+    if (st) { st.style.transition = tr; st.style.transform = `translateX(${-pos * bw}px)`; }
+    if (th) { th.style.transition = tr; th.style.transform = `translateX(${pos / n * (W - DG.L - DG.R)}px)`; } };
+  place(false); if (n <= WIN) return;
+  el.addEventListener('pointerdown', e => { const unit = el.getBoundingClientRect().width * bw / W;
+    dr = { x: e.clientX, pos, unit, lx: e.clientX, lt: performance.now(), v: 0 }; el.setPointerCapture(e.pointerId); el.classList.add('on'); });
+  el.addEventListener('pointermove', e => { if (!dr) return;
+    const now = performance.now(), dt = Math.max(1, now - dr.lt); dr.v = 0.8 * ((e.clientX - dr.lx) / dt) + 0.2 * dr.v; dr.lx = e.clientX; dr.lt = now;
+    let p = dr.pos - (e.clientX - dr.x) / dr.unit; if (p < 0) p = p / 3; if (p > mp) p = mp + (p - mp) / 3; pos = p; place(false); });
+  const up = () => { if (!dr) return; const fl = -dr.v * 180 / dr.unit; pos = Math.min(mp, Math.max(0, Math.round(pos + fl))); dr = null; el.classList.remove('on'); place(true); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
 function smRender() {
   const v = SM.v; if (!v) return;
@@ -1575,6 +1592,7 @@ function smRender() {
   document.querySelectorAll('#smK button').forEach(b => b.onclick = () => { SM.k = b.dataset.k; smRender(); });
   document.querySelectorAll('#smB button').forEach(b => b.onclick = () => { SM.b = b.dataset.b; smRender(); });
   document.querySelectorAll('#smCt button').forEach(b => b.onclick = () => { SM.ct = b.dataset.ct; smRender(); });
+  smDragInit();
 }
 window.openShopModal = (v, k, b) => { SM.v = v; SM.b = b || (BASIS === 'rc' ? 'r' : 'o'); SM.k = k || ((typeof VIEW !== 'undefined' && VIEW === 'uit') ? 'u' : 'i'); smRender(); document.getElementById('vmShop').classList.add('on'); };
 window.closeShopModal = () => { SM.v = null; document.getElementById('vmShop').classList.remove('on'); };
