@@ -646,7 +646,7 @@ html.fwait header.top .top-in{visibility:hidden}   /* 웹폰트 오기 전 기�
 @media (max-width:640px){#vS .dhl{padding:16px 18px}.sgo{gap:14px}.sgi{gap:10px!important}.sgg.w .sgi{grid-template-columns:repeat(2,minmax(0,1fr))}.sgg.w .sg:last-child{grid-column:1/-1}.sg{padding:14px 14px;gap:7px}.sg-v b{font-size:21px}.sg-f{font-size:12px}.stb{padding:16px 14px}.stt>span{font-size:14px;padding:11px 4px}.smv{grid-template-columns:1fr;gap:12px}}
 html.boot body>#vuLock{visibility:visible}
 #vuLock .lk{width:min(320px,100%);background:#fff;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08)}
-#vuLock .lt{font-size:17px;font-weight:800;color:#191F28}#vuLock .ls{font-size:13px;color:#8B95A1;margin:4px 0 16px}
+#vuLock #vuLogo{display:block;width:48px;height:50px;margin:0 auto 14px;object-fit:contain}#vuLock .lt{font-size:17px;font-weight:800;color:#191F28}#vuLock .ls{font-size:13px;color:#8B95A1;margin:4px 0 16px}
 #vuLock input{width:100%;height:42px;border:1px solid #E5E8EB;border-radius:10px;font:inherit;font-size:15px;text-align:center;letter-spacing:.2em;outline:none;box-sizing:border-box}
 #vuLock input:focus{border-color:#3182F6}#vuErr{font-size:12px;color:#E5484D;min-height:16px;margin-top:6px}
 #vuLock button{width:100%;height:40px;border:0;border-radius:10px;background:#3182F6;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
@@ -720,10 +720,11 @@ html.boot body>#vuLock{visibility:visible}
 </script>
 </head>
 <body>
-<div id="vuLock"><div class="lk"><div class="lt">T 대시보드</div><div class="ls">비밀번호를 입력하세요</div>
+<div id="vuLock"><div class="lk"><img id="vuLogo" alt="" width="48" height="50"><div class="lt">T 대시보드</div><div class="ls">비밀번호를 입력하세요</div>
 <input id="vuPass" type="password" autocomplete="off" aria-label="비밀번호"><div id="vuErr"></div><button id="vuGo" type="button">확인</button></div></div>
 <script>(function(){ var P='77772458', ok=false; try{ ok = localStorage.getItem('vu_auth') === P; }catch(e){}
   var L=document.getElementById('vuLock'); if(ok){ L.remove(); return; }
+  document.addEventListener('DOMContentLoaded',function(){ var b=document.querySelector('.brand img'), g=document.getElementById('vuLogo'); if(b&&g) g.src=b.src; });   // 상단 로고 그림을 그대로 씀(같은 그림 두 번 안 넣음)
   var i=document.getElementById('vuPass'), go=function(){ if(i.value===P){ try{ localStorage.setItem('vu_auth', P); }catch(e){} L.remove(); } else { document.getElementById('vuErr').textContent='비밀번호가 달라요'; i.value=''; i.focus(); } };
   document.getElementById('vuGo').onclick=go; i.addEventListener('keydown', function(e){ if(e.key==='Enter') go(); }); setTimeout(function(){ i.focus(); }, 50); })();</script>
 
